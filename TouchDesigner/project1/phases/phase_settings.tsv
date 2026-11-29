@@ -631,7 +631,7 @@ phase	comp	par	value
 5	layer4	Visible	0
 5	layer4	X	0
 5	layer4	Y	0
-5	media	Clip	C:/Users/mwadd/Documents/Projects/Interactive-Dance/TouchDesigner/media/Video Universo/Universo 16 9.mp4
+5	media	Clip	C:/Users/mwadd/Documents/Projects/Interactive-Dance/TouchDesigner/media/Video Universo/lab t d_1.mov
 5	media	Fade	1
 5	media	Fit	outside
 5	media	Folder	media/Video Universo
@@ -718,7 +718,7 @@ phase	comp	par	value
 5	video	Echo	auto
 5	video	Feedback	0
 5	video	Mix	0.75
-5	video	Opacity	0.707
+5	video	Opacity	0.655
 5	video	Order	1
 5	video	Preset	echo
 5	video	Source	webcam
@@ -861,7 +861,7 @@ phase	comp	par	value
 6	video	Colour	0.1
 6	video	Distortion	0.1
 6	video	Echo	auto
-6	video	Feedback	0.7
+6	video	Feedback	0.009
 6	video	Mix	0.75
 6	video	Opacity	0.432
 6	video	Order	1
@@ -1090,7 +1090,7 @@ phase	comp	par	value
 8	particles	Blend	add
 8	particles	Colour	aurora
 8	particles	Energy	0.83
-8	particles	Opacity	0.163
+8	particles	Opacity	0.028
 8	particles	Order	2
 8	particles	Preset	flowing
 8	particles	Size	0.4
@@ -1153,7 +1153,7 @@ phase	comp	par	value
 8	video	Echo	auto
 8	video	Feedback	0.7
 8	video	Mix	0.75
-8	video	Opacity	0.706
+8	video	Opacity	0.916
 8	video	Order	1
 8	video	Preset	echo
 8	video	Source	webcam

@@ -54,6 +54,7 @@ custom_pars:
     label: Position (s)
     readOnly: true
     help: Current shared playback position in seconds (read-only).
+    value: 1.2
   - name: Showtransportaudiofile
     style: File
     label: Audio File
@@ -162,6 +163,7 @@ custom_pars:
   - name: Hphasphases
     style: Header
     label: Phases (song)
+    value: ~me.par.Hphasshowfile
   - name: Phasphasesphase
     style: Menu
     label: Phase
@@ -230,7 +232,7 @@ custom_pars:
     label: Show Status
     readOnly: true
     help: What the last Save Show or Load Show did.
-    value: Loaded my_showJanet2.json
+    value: Saved YAWA_Nov21.json
   Instruments:
   - name: Hinstparticles
     style: Header

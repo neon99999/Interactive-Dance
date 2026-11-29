@@ -323,11 +323,13 @@ custom_pars:
     default: '0'
     menuSource: me.op('output_buttons').module.monitorMenu()
     help: The screen (projector) the output window opens on. Screen 1 is the main one.
+    value: '1'
   - name: Borderless
     style: Toggle
     label: Borderless (Fill the Screen)
     default: true
     help: 'On: the output fills the chosen screen with no frame and no mouse pointer (for the projector). Off: a normal window with a frame.'
+    value: false
 parameters:
   parentshortcut: Visuals
   opshortcut: Visuals
@@ -362,12 +364,11 @@ operators:
       clampMin: true
       clampMax: true
       help: 'How strongly this instrument shows in the output: 0 = invisible, 1 = full.'
-      value: 0.44
     - name: Folder
       style: Folder
       startSection: true
       help: A folder of pictures and videos (sub-folders too), or one file.
-      value: media/Video Arco Iris
+      value: C:/Users/mwadd/Dropbox/0. AZMA/2026/2026-ColombiaWorkshops/Dance/Performance/transmutar
     - name: Choosefolder
       style: Pulse
       label: Choose Folder...
@@ -376,11 +377,73 @@ operators:
       style: StrMenu
       label: File
       menuNames:
-      - C:/Users/mwadd/Documents/Projects/Interactive-Dance/TouchDesigner/media/Video Arco Iris/ArcoIris.mp4
+      - C:/Users/mwadd/Dropbox/0. AZMA/2026/2026-ColombiaWorkshops/Dance/Performance/transmutar/Imagen1.png
+      - C:/Users/mwadd/Dropbox/0. AZMA/2026/2026-ColombiaWorkshops/Dance/Performance/transmutar/Imagen10.png
+      - C:/Users/mwadd/Dropbox/0. AZMA/2026/2026-ColombiaWorkshops/Dance/Performance/transmutar/Imagen11.png
+      - C:/Users/mwadd/Dropbox/0. AZMA/2026/2026-ColombiaWorkshops/Dance/Performance/transmutar/Imagen12.png
+      - C:/Users/mwadd/Dropbox/0. AZMA/2026/2026-ColombiaWorkshops/Dance/Performance/transmutar/Imagen13.png
+      - C:/Users/mwadd/Dropbox/0. AZMA/2026/2026-ColombiaWorkshops/Dance/Performance/transmutar/Imagen14.png
+      - C:/Users/mwadd/Dropbox/0. AZMA/2026/2026-ColombiaWorkshops/Dance/Performance/transmutar/Imagen15.png
+      - C:/Users/mwadd/Dropbox/0. AZMA/2026/2026-ColombiaWorkshops/Dance/Performance/transmutar/Imagen16.png
+      - C:/Users/mwadd/Dropbox/0. AZMA/2026/2026-ColombiaWorkshops/Dance/Performance/transmutar/Imagen19.png
+      - C:/Users/mwadd/Dropbox/0. AZMA/2026/2026-ColombiaWorkshops/Dance/Performance/transmutar/Imagen20.png
+      - C:/Users/mwadd/Dropbox/0. AZMA/2026/2026-ColombiaWorkshops/Dance/Performance/transmutar/Imagen21.png
+      - C:/Users/mwadd/Dropbox/0. AZMA/2026/2026-ColombiaWorkshops/Dance/Performance/transmutar/Imagen22.png
+      - C:/Users/mwadd/Dropbox/0. AZMA/2026/2026-ColombiaWorkshops/Dance/Performance/transmutar/Imagen23.png
+      - C:/Users/mwadd/Dropbox/0. AZMA/2026/2026-ColombiaWorkshops/Dance/Performance/transmutar/Imagen24.png
+      - C:/Users/mwadd/Dropbox/0. AZMA/2026/2026-ColombiaWorkshops/Dance/Performance/transmutar/Imagen25.png
+      - C:/Users/mwadd/Dropbox/0. AZMA/2026/2026-ColombiaWorkshops/Dance/Performance/transmutar/Imagen26.png
+      - C:/Users/mwadd/Dropbox/0. AZMA/2026/2026-ColombiaWorkshops/Dance/Performance/transmutar/Imagen27.png
+      - C:/Users/mwadd/Dropbox/0. AZMA/2026/2026-ColombiaWorkshops/Dance/Performance/transmutar/Imagen28.png
+      - C:/Users/mwadd/Dropbox/0. AZMA/2026/2026-ColombiaWorkshops/Dance/Performance/transmutar/Imagen29.png
+      - C:/Users/mwadd/Dropbox/0. AZMA/2026/2026-ColombiaWorkshops/Dance/Performance/transmutar/Imagen3.png
+      - C:/Users/mwadd/Dropbox/0. AZMA/2026/2026-ColombiaWorkshops/Dance/Performance/transmutar/Imagen30.png
+      - C:/Users/mwadd/Dropbox/0. AZMA/2026/2026-ColombiaWorkshops/Dance/Performance/transmutar/Imagen31.png
+      - C:/Users/mwadd/Dropbox/0. AZMA/2026/2026-ColombiaWorkshops/Dance/Performance/transmutar/Imagen32.png
+      - C:/Users/mwadd/Dropbox/0. AZMA/2026/2026-ColombiaWorkshops/Dance/Performance/transmutar/Imagen33.png
+      - C:/Users/mwadd/Dropbox/0. AZMA/2026/2026-ColombiaWorkshops/Dance/Performance/transmutar/Imagen34.png
+      - C:/Users/mwadd/Dropbox/0. AZMA/2026/2026-ColombiaWorkshops/Dance/Performance/transmutar/Imagen35.png
+      - C:/Users/mwadd/Dropbox/0. AZMA/2026/2026-ColombiaWorkshops/Dance/Performance/transmutar/Imagen4.png
+      - C:/Users/mwadd/Dropbox/0. AZMA/2026/2026-ColombiaWorkshops/Dance/Performance/transmutar/Imagen5.png
+      - C:/Users/mwadd/Dropbox/0. AZMA/2026/2026-ColombiaWorkshops/Dance/Performance/transmutar/Imagen6.png
+      - C:/Users/mwadd/Dropbox/0. AZMA/2026/2026-ColombiaWorkshops/Dance/Performance/transmutar/Imagen7.png
+      - C:/Users/mwadd/Dropbox/0. AZMA/2026/2026-ColombiaWorkshops/Dance/Performance/transmutar/Imagen8.png
+      - C:/Users/mwadd/Dropbox/0. AZMA/2026/2026-ColombiaWorkshops/Dance/Performance/transmutar/Imagen9.png
       menuLabels:
-      - ArcoIris.mp4
+      - Imagen1.png
+      - Imagen10.png
+      - Imagen11.png
+      - Imagen12.png
+      - Imagen13.png
+      - Imagen14.png
+      - Imagen15.png
+      - Imagen16.png
+      - Imagen19.png
+      - Imagen20.png
+      - Imagen21.png
+      - Imagen22.png
+      - Imagen23.png
+      - Imagen24.png
+      - Imagen25.png
+      - Imagen26.png
+      - Imagen27.png
+      - Imagen28.png
+      - Imagen29.png
+      - Imagen3.png
+      - Imagen30.png
+      - Imagen31.png
+      - Imagen32.png
+      - Imagen33.png
+      - Imagen34.png
+      - Imagen35.png
+      - Imagen4.png
+      - Imagen5.png
+      - Imagen6.png
+      - Imagen7.png
+      - Imagen8.png
+      - Imagen9.png
       help: The file shown now.
-      value: C:/Users/mwadd/Documents/Projects/Interactive-Dance/TouchDesigner/media/Video Arco Iris/ArcoIris.mp4
+      value: C:/Users/mwadd/Dropbox/0. AZMA/2026/2026-ColombiaWorkshops/Dance/Performance/transmutar/Imagen1.png
     - name: Playback
       style: Menu
       default: play
@@ -405,6 +468,7 @@ operators:
       clampMax: true
       normMax: 5.0
       help: Seconds of crossfade when the file changes. 0 = cut.
+      value: 0.13
     - name: Fit
       style: Menu
       default: outside
@@ -417,6 +481,7 @@ operators:
       - Whole Picture
       - Stretch
       help: How the picture fills the screen.
+      value: inside
     - name: Repeat
       style: Int
       default: 1
@@ -427,6 +492,7 @@ operators:
       normMin: 1.0
       normMax: 8.0
       help: How many copies of the picture side by side. 1 = off (one picture).
+      value: 4
     - name: Repeatspacing
       style: Float
       label: Repeat Spacing
@@ -434,6 +500,7 @@ operators:
       clampMin: true
       normMax: 0.5
       help: Distance between the copies, as a part of the screen width.
+      value: 0.178
     - name: Refresh
       style: Pulse
       help: Read the folder again.
@@ -480,7 +547,7 @@ operators:
   - name: player_a
     type: moviefileinTOP
     parameters:
-      file: C:/Users/mwadd/Documents/Projects/Interactive-Dance/TouchDesigner/media/Video Arco Iris/ArcoIris.mp4
+      file: C:/Users/mwadd/Dropbox/0. AZMA/2026/2026-ColombiaWorkshops/Dance/Performance/transmutar/Imagen22.png
       playmode: ='sequential'
       index: =op('media_mod').module.position(absTime.frame)
       indexunit: fraction
@@ -491,7 +558,7 @@ operators:
   - name: player_b
     type: moviefileinTOP
     parameters:
-      file: C:/Users/mwadd/Documents/Projects/Interactive-Dance/TouchDesigner/media/Video Arena/arena.mp4
+      file: C:/Users/mwadd/Dropbox/0. AZMA/2026/2026-ColombiaWorkshops/Dance/Performance/transmutar/Imagen1.png
       playmode: =op('media_mod').module.playMode(absTime.frame)
       index: =op('media_mod').module.position(absTime.frame)
       indexunit: fraction
@@ -559,7 +626,7 @@ operators:
   - name: cross_files
     type: crossTOP
     parameters:
-      cross: 0
+      cross: 1
     position: [400, 0]
     inputs:
     - fit1
@@ -2802,7 +2869,7 @@ operators:
       parameters:
         horzsource: none
         vertsource: red
-        displaceweighty: 0.34
+        displaceweighty: 0.3400000051
         extend: repeat
         outputresolution: custom
         resolutionw: 170
@@ -3017,7 +3084,7 @@ operators:
       parameters:
         horzsource: none
         vertsource: red
-        displaceweighty: 0.25
+        displaceweighty: 0.2500000037
         extend: repeat
         outputresolution: custom
         resolutionw: 125
@@ -3232,7 +3299,7 @@ operators:
       parameters:
         horzsource: none
         vertsource: red
-        displaceweighty: 0.16
+        displaceweighty: 0.1600000024
         extend: repeat
         outputresolution: custom
         resolutionw: 80
@@ -3975,14 +4042,12 @@ operators:
       style: Toggle
       label: 'On'
       help: 'Show the camera picture. MIDI: show / hide / toggle video.'
-      value: true
     - name: Opacity
       style: Float
       default: 1
       clampMin: true
       clampMax: true
       help: 'How strongly this instrument shows in the output: 0 = invisible, 1 = full.'
-      value: 0.436
     - name: Blend
       style: Menu
       default: normal
@@ -4478,12 +4543,12 @@ operators:
   - name: shape_circle
     type: circleTOP
     parameters:
-      radiusx: 180
-      radiusy: 180
+      radiusx: 218.7
+      radiusy: 218.7
       radiusunit: pixels
-      fillcolorg: 0.8166666627
+      fillcolorg: 0.816667
       fillcolorb: 0
-      softness: 0.0529999994
+      softness: 0.126
       resolutionw: =parent.Visuals.par.Resolution1
       resolutionh: =parent.Visuals.par.Resolution2
     flags:
@@ -5203,7 +5268,6 @@ operators:
       clampMin: true
       clampMax: true
       help: 'How strongly and fast the particles move: 0 = almost still, 1 = wild bursts. Good for activity, energy or hits.'
-      value: 0.83
     - name: Spread
       style: Float
       default: 0.5
