@@ -28,6 +28,9 @@ def onFrameEnd(frame):
 		if sel.par.channames.eval() != names:
 			sel.par.channames = names   # keep the select in step with osc_logic
 		signals = {c.name: c.eval() for c in sel.chans()}
+		if not str(op.Inputs.par.Serialstatus.eval()).startswith('Reading'):
+			# Receiver not open: the wearable channels hold their last, stale values.
+			signals = {k: v for k, v in signals.items() if not k.startswith('serial_')}
 	clock = {'play': op.Transport.par.Play.eval(), 'time': op.Transport.time.seconds,
 		'bpm': comp.par.Bpm.eval(), 'phase': _int(op.Phases.par.Phase.eval()),
 		'notes': _notes(op.Transport.op('notes_now'))}

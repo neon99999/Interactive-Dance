@@ -1,0 +1,151 @@
+format: tdxn
+version: '2.2'
+build: 1
+generator: Embody/6.2.76
+td_build: 099.2025.32280
+network_path: /project1/status
+options:
+  include_dat_content: false
+  include_storage: true
+type_defaults:
+  opviewerCOMP:
+    parameters:
+      h: 450
+      repocomp: =me
+      resizecomp: =me
+      w: 800
+    size: [160, 130]
+    color: [0.67, 0.67, 0.67]
+type: containerCOMP
+custom_pars:
+  Status:
+  - name: Openwindow
+    style: Pulse
+    label: Open Status Window
+    help: 'Open the status page in its own window: inputs, what goes to the rig, music and phase, with the body, wearable and MIDI monitors.'
+parameters:
+  w: 1600
+  h: 900
+  resizecomp: =me
+  repocomp: =me
+  parentshortcut: Status
+  opshortcut: Status
+color: [0.3, 0.5, 0.9]
+tags:
+- tdxn
+operators:
+- name: window
+  type: windowCOMP
+  parameters:
+    winop: ..
+    title: Live inputs - status
+    justifyh: center
+    justifyv: center
+    dpiscaling: native
+    size: custom
+    winw: 1600
+    winh: 900
+  position: [400, -400]
+  size: [160, 130]
+  color: [0.67, 0.67, 0.67]
+- name: box_text
+  type: containerCOMP
+  parameters:
+    y: 450
+    w: 800
+    h: 450
+    resizecomp: =me
+    repocomp: =me
+    top: text_status
+  position: [1200, 0]
+  size: [160, 130]
+  color: [0.67, 0.67, 0.67]
+- name: view_midi
+  type: opviewerCOMP
+  parameters:
+    opviewer: ../midi_monitor
+    x: 800
+    y: 450
+  position: [1200, -1200]
+- name: view_pose
+  type: opviewerCOMP
+  parameters:
+    opviewer: ../pose_monitor
+  position: [1200, -400]
+- name: status_pars
+  type: parameterexecuteDAT
+  parameters:
+    fromop: =parent()
+    op: ..
+    pars: Openwindow
+    builtin: false
+    file: project1/status/status_pars.py
+    syncfile: true
+  position: [0, -400]
+  size: [130, 90]
+  color: [0.9, 0.3, 0.4]
+  tags:
+  - py
+- name: text_status
+  type: textTOP
+  parameters:
+    dat: status_lines
+    text: ''
+    wordwrap: true
+    fontsizex: 17
+    positionx: 20
+    positiony: -20
+    alignx: left
+    aligny: top
+    bgcolorr: 0.08
+    bgcolorg: 0.08
+    bgcolorb: 0.1
+    bgalpha: 1
+    outputresolution: custom
+    resolutionw: 800
+    resolutionh: 450
+  position: [800, 0]
+  size: [130, 90]
+  color: [0.67, 0.67, 0.67]
+- name: status_frame
+  type: executeDAT
+  parameters:
+    fromop: =parent()
+    framestart: true
+    file: project1/status/status_frame.py
+    syncfile: true
+  size: [130, 90]
+  color: [0.9, 0.3, 0.4]
+  tags:
+  - py
+- name: status_lines
+  type: textDAT
+  position: [400, 0]
+  size: [130, 90]
+  color: [0.67, 0.67, 0.67]
+  dat_content: |-
+    INPUTS
+      Webcam: No webcam chosen: pick one in Webcam above.
+      Wearables: COM5 not found: plug in the receiver
+      Body tracking: nobody seen
+
+    TO THE RIG
+      OSC: 114 messages/s to 127.0.0.1:9000
+      Video: error: Unable to share DirectX Texture. Spout may not be Vulkan compatible on
+
+    Music: paused  1.2 s     Phase: 9
+  dat_content_format: text
+- name: view_wearables
+  type: opviewerCOMP
+  parameters:
+    opviewer: ../wearable_monitor
+    x: 800
+  position: [1200, -800]
+annotations:
+- name: annotate1
+  mode: annotate
+  title: Status page
+  text: 'Open: select status, Status page > Open Status Window (op.Status.par.Openwindow.pulse()). status_frame writes status_lines 4 times a second (webcam, wearables, body tracking, OSC, Spout video, music, phase; labels through lang); text_status draws them in box_text (top left). view_midi, view_pose and view_wearables show the monitors. window is 1600x900 at native pixels.'
+  position: [-70, -1270]
+  size: [1500, 1530]
+  color: [0.45, 0.45, 0.45]
