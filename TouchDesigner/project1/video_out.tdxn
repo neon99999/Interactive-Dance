@@ -1,0 +1,85 @@
+format: tdxn
+version: '2.2'
+build: 1
+generator: Embody/6.2.76
+td_build: 099.2025.32280
+network_path: /project1/video_out
+options:
+  include_dat_content: false
+  include_storage: true
+type_defaults:
+  selectTOP:
+    size: [130, 90]
+    color: [0.67, 0.67, 0.67]
+  syphonspoutoutTOP:
+    parameters:
+      active: =parent.VideoOut.par.Active
+    size: [130, 90]
+    color: [0.67, 0.67, 0.67]
+type: baseCOMP
+custom_pars:
+  Spout:
+  - name: Active
+    style: Toggle
+    label: Send Video
+    default: true
+    help: 'On: send the webcam picture (Spout sender "camera") and the body mask ("body_mask") to the projection rig. Off: send nothing.'
+parameters:
+  parentshortcut: VideoOut
+color: [0.3, 0.5, 0.9]
+tags:
+- tdxn
+operators:
+- name: mask_off
+  type: constantTOP
+  parameters:
+    colorr: 0
+    colorg: 0
+    colorb: 0
+    outputresolution: custom
+    resolutionw: 640
+    resolutionh: 360
+  position: [0, -400]
+  size: [130, 90]
+  color: [0.67, 0.67, 0.67]
+- name: sel_mask
+  type: selectTOP
+  parameters:
+    top: =op.Inputs.op('mediapipe/MediaPipe/segmentation')
+  position: [0, -800]
+- name: sel_camera
+  type: selectTOP
+  parameters:
+    top: ../inputs/switch_camera
+- name: spout_mask
+  type: syphonspoutoutTOP
+  parameters:
+    sendername: body_mask
+  position: [800, -400]
+  inputs:
+  - switch_mask
+- name: switch_mask
+  type: switchTOP
+  parameters:
+    index: =1 if op.Inputs.par.Posesource.eval() == 'camera' and op.Inputs.par.Posemask.eval() else 0
+  position: [400, -400]
+  size: [130, 90]
+  color: [0.67, 0.67, 0.67]
+  inputs:
+  - mask_off
+  - sel_mask
+- name: spout_camera
+  type: syphonspoutoutTOP
+  parameters:
+    sendername: camera
+  position: [800, 0]
+  inputs:
+  - sel_camera
+annotations:
+- name: annotate1
+  mode: annotate
+  title: Video to the projection rig (Spout)
+  text: 'sel_camera: the webcam picture inputs uses (inputs/switch_camera: MediaPipe''s picture while body tracking holds the webcam, else the webcam, the test pattern, or black). spout_camera sends it as Spout sender "camera". switch_mask: MediaPipe''s body mask (sel_mask) while body tracking with Body Mask is on, else black (mask_off); spout_mask sends it as "body_mask". Spout page: Send Video. Spout needs a GPU that can share DirectX textures with Vulkan: the studio PC cannot (error shown); not yet tested on the show laptop.'
+  position: [-70, -870]
+  size: [1070, 1130]
+  color: [0.45, 0.45, 0.45]

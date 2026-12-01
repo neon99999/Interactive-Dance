@@ -44,7 +44,7 @@ custom_pars:
     - Phase 8
     - Phase 9
     - Phase 10
-    help: The phase you see and edit (1-10). Every instrument setting and every mapping you change is kept in this phase. Number keys 1-9 and 0 (= 10) switch phase when the Stage picture has focus.
+    help: The phase of the piece (1-10). It is sent to the projection rig as /show/phase; the rig keeps the look of each phase. Number keys 1-9 and 0 (= 10) switch phase.
     value: '9'
   - name: Phasenote
     style: Int
@@ -62,27 +62,6 @@ custom_pars:
     label: Follow MIDI
     default: true
     help: 'On: a phase note of the song switches the phase (before the first one: phase 1). Off: only the Phase menu switches it.'
-  - name: Showfile
-    style: File
-    label: Show File
-    startSection: true
-    default: shows/my_show.json
-    help: 'The show file: a name (shows/my_show.json, next to the project) or any file. Save Show writes it, Load Show reads it.'
-    value: shows/YAWA_Nov21.json
-  - name: Saveshow
-    style: Pulse
-    label: Save Show
-    help: Write the phases, the music, the mapping presets and the instrument settings to the Show File.
-  - name: Loadshow
-    style: Pulse
-    label: Load Show
-    help: Read the Show File and set everything in it.
-  - name: Showstatus
-    style: Str
-    label: Show Status
-    readOnly: true
-    help: What the last Save Show or Load Show did.
-    value: Saved YAWA_Nov21.json
   - name: Phasenote1
     style: Int
     label: Note for Phase 1
@@ -268,17 +247,6 @@ operators:
   color: [0.9, 0.3, 0.4]
   tags:
   - py
-- name: phase_settings
-  type: tableDAT
-  parameters:
-    file: project1/phases/phase_settings.tsv
-    syncfile: true
-    rows: 1451
-  position: [0, -400]
-  size: [130, 90]
-  color: [0.9, 0.3, 0.4]
-  tags:
-  - tsv
 - name: phases_changed
   type: parameterexecuteDAT
   parameters:
@@ -304,8 +272,8 @@ operators:
 annotations:
 - name: annotate1
   mode: annotate
-  title: Phases and their settings
-  text: 'Phases (1-10) start on MIDI notes of the song (Follow MIDI), from the Phase menu or from the number keys (phase_keys: 1-9, 0 = 10; only while the Stage picture or tiles have focus). Each phase keeps a snapshot of every instrument''s settings in phase_settings; the mappings keep one preset per phase (Mappings Preset = phase). phases_frame runs PhasesExt.frame: follows the song, keeps changed settings, autosaves shows/autosave.json. Rules in phase_logic (tests/test_phases.py).'
+  title: Phases of the piece
+  text: 'Phases (1-10) start on MIDI notes of the song (Follow MIDI, notes from transport/midi_notes), from the Phase menu or from the number keys (phase_keys: 1-9, 0 = 10). The phase is sent to the projection rig as /show/phase (osc_out); the rig keeps the look of each phase. phases_frame runs PhasesExt.frame (follow the song). Rules in phase_logic (tests/test_phases.py).'
   position: [-70, -600]
   size: [1460, 830]
   color: [0.45, 0.45, 0.45]

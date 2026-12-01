@@ -1,17 +1,18 @@
 # Interactive Dance
 
-TouchDesigner tools for interactive dance projects. The first is a simple toolkit for an interactive dance workshop. Participants choreograph movement and build interactive performances; the toolkit does the technical work of connecting music, sensors and visuals.
+TouchDesigner tools for interactive dance projects.
 
-What it does:
+> **Branch `feature/inputs-only` (from 2026-11-30): this project is now the input side only.** It reads the movement inputs and the music and sends them to the Projection Mapping Rig, which makes all the visuals. The visuals, mappings, engine, control panel and stage screen were removed; the Cali show version with visuals is git tag `cali-show-playback-2`. Most of this README and the student guides in `docs/` still describe that version.
+
+What it does now:
 
 - plays music and a MIDI file of events on one clock (play, pause, seek, reset)
-- four visual layers: shapes, noise and ring textures, video or stills, and text, with simple effects
-- a table that turns MIDI notes into visual actions (show, hide, toggle, trigger, fade, set value)
-- a second table that maps movement signals onto visual values, with range and smoothing
-- a mapping page for dancers: 8 movement-to-visual mappings for each of the 10 phases
-- movement inputs: simulated controls, OSC, serial (USB) sensors, camera motion, and body tracking with MediaPipe, including stage zones
+- movement inputs: simulated controls, OSC, serial (USB) wearable sensors, camera motion, and body tracking with MediaPipe, including stage zones
+- the piece in 10 phases, switched by MIDI notes of the song or number keys
+- `osc_out`: sends every input, the music clock, the notes and the phase to the rig as OSC (address list: `global-knowledge/coms/dance-workshop--projection-mapping-rig/osc-addresses.md`)
+- `video_out`: sends the webcam picture and the body mask to the rig with Spout
 - monitor panels for MIDI notes, wearable sensors and body tracking
-- English and Spanish labels for the controls dancers use
+- English and Spanish labels for the monitors
 
 **Status:** the development milestones are done and tested inside TouchDesigner on Windows. The wearables have run on a breadboard and MediaPipe with a webcam on the show laptop; macOS is untested; see [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
 

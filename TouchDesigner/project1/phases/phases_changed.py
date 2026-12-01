@@ -2,17 +2,12 @@
 
 
 def onValueChange(par, prev):
+	ext = parent.Phases.ext.Phases
 	if par.name == 'Phase':
-		parent.Phases.LoadPhase(int(par.eval()))
+		ext.onPhaseChange()
 	elif par.name == 'Phasenote':
-		parent.Phases.ext.Phases.onPhaseNoteChange()
-	elif par.name.startswith('Phasenote') or par.name == 'Followmidi':
-		parent.Phases.ext.Phases.markDirty()
+		ext.onPhaseNoteChange()
 
 
 def onPulse(par):
-	comp = parent.Phases
-	if par.name == 'Saveshow':
-		comp.SaveShow()
-	elif par.name == 'Loadshow':
-		comp.LoadShow()
+	return

@@ -10,13 +10,10 @@ options:
 type_defaults:
   analyzeTOP:
     parameters:
-      filtertype: linear
       format: mono32float
     size: [130, 90]
     color: [0.67, 0.67, 0.67]
   cropTOP:
-    parameters:
-      filtertype: linear
     size: [130, 90]
     color: [0.67, 0.67, 0.67]
   mergeCHOP:
@@ -131,7 +128,6 @@ custom_pars:
   - name: Cameradevice
     style: Menu
     label: Webcam
-    default: V1|||\\?\usb#vid_30c9&pid_00ac&mi_00#6&198797cf&1&0000#{65e8773d-8f56-11d0-a3b9-00a0c9223196}\global|||0|||0|||Integrated Camera
     menuSource: op('./camera_in').par.device
     help: The one webcam the project uses, for camera motion, body tracking and the Camera instrument. Close other apps that use it.
   - name: Webcamuse
@@ -275,7 +271,6 @@ operators:
     active: =parent.Inputs.par.Camerasource == 'camera' and parent.Inputs.par.Posesource != 'camera' and op('pose_settings').module.WebcamFree.val
     device: V1|||\\?\usb#vid_30c9&pid_00ac&mi_00#6&198797cf&1&0000#{65e8773d-8f56-11d0-a3b9-00a0c9223196}\global|||0|||0|||Integrated Camera
     signalformat: f640x480p-30.00hz
-    filtertype: linear
   flags:
   - viewer
   position: [0, -2900]
@@ -340,7 +335,6 @@ operators:
     outputresolution: custom
     resolutionw: 160
     resolutionh: 90
-    filtertype: linear
   position: [0, -2500]
   size: [130, 90]
   color: [0.67, 0.67, 0.67]
@@ -363,7 +357,6 @@ operators:
     outputresolution: custom
     resolutionw: 160
     resolutionh: 90
-    filtertype: linear
   position: [800, -2900]
   size: [130, 90]
   color: [0.67, 0.67, 0.67]
@@ -378,7 +371,6 @@ operators:
     outputresolution: custom
     resolutionw: 160
     resolutionh: 90
-    filtertype: linear
   position: [0, -3300]
   size: [130, 90]
   color: [0.67, 0.67, 0.67]
@@ -392,7 +384,6 @@ operators:
   type: compositeTOP
   parameters:
     operand: difference
-    filtertype: linear
   position: [2000, -2900]
   size: [130, 90]
   color: [0.67, 0.67, 0.67]
@@ -401,8 +392,6 @@ operators:
   - previous_frame
 - name: mono_camera
   type: monochromeTOP
-  parameters:
-    filtertype: linear
   position: [1200, -2900]
   size: [130, 90]
   color: [0.67, 0.67, 0.67]
@@ -498,7 +487,6 @@ operators:
   type: selectTOP
   parameters:
     top: mediapipe/MediaPipe/video
-    filtertype: linear
   position: [-400, -3300]
   size: [130, 90]
   color: [0.67, 0.67, 0.67]
@@ -513,7 +501,6 @@ operators:
   type: switchTOP
   parameters:
     index: '={''off'': 0, ''camera'': 3 if parent.Inputs.par.Posesource == ''camera'' else 1, ''test'': 2}[parent.Inputs.par.Camerasource.eval()]'
-    filtertype: linear
   position: [400, -2900]
   size: [130, 90]
   color: [0.67, 0.67, 0.67]
@@ -532,7 +519,6 @@ operators:
   parameters:
     cachesize: 2
     outputindex: -1
-    filtertype: linear
   position: [1600, -3300]
   size: [130, 90]
   color: [0.67, 0.67, 0.67]
@@ -596,7 +582,7 @@ annotations:
 - name: annotate5
   mode: annotate
   title: All signals
-  text: Every source merges here. The engine reads 'signals'.
+  text: Every source merges here. osc_out reads 'signals' and sends them to the projection rig.
   position: [4330, -70]
   size: [670, 330]
   color: [0.45, 0.45, 0.45]

@@ -1,6 +1,6 @@
 format: tdxn
 version: '2.2'
-build: 11
+build: 12
 generator: Embody/6.2.76
 td_build: 099.2025.32280
 network_path: /project1/transport
@@ -391,6 +391,17 @@ operators:
   position: [0, -125]
   size: [130, 90]
   color: [0.67, 0.67, 0.67]
+- name: midi_notes
+  type: textDAT
+  parameters:
+    file: project1/transport/midi_notes.py
+    syncfile: true
+    language: python
+  position: [800, -550]
+  size: [130, 90]
+  color: [0.9, 0.3, 0.4]
+  tags:
+  - py
 - name: note_events
   type: executeDAT
   parameters:
@@ -463,7 +474,7 @@ annotations:
 - name: annotate2
   mode: annotate
   title: MIDI Notes
-  text: midiin_notes holds the whole MIDI file as a fixed clip. note_events scans it each frame between the previous and current clock position and writes Note On events to notes_now and note_log.
+  text: midiin_notes holds the whole MIDI file as a fixed clip. note_events scans it each frame between the previous and current clock position and writes Note On events to notes_now and note_log. midi_notes lists every Note On of the file with its time (noteOns), for phases (Follow MIDI) and midi_monitor.
   position: [-675, -647]
-  size: [1281, 352]
+  size: [1675, 352]
   color: [0.45, 0.45, 0.45]

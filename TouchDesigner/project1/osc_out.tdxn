@@ -1,0 +1,120 @@
+format: tdxn
+version: '2.2'
+build: 1
+generator: Embody/6.2.76
+td_build: 099.2025.32280
+network_path: /project1/osc_out
+options:
+  include_dat_content: false
+  include_storage: true
+type: baseCOMP
+custom_pars:
+  OSC:
+  - name: Active
+    style: Toggle
+    label: Send OSC
+    default: true
+    help: 'On: send every input (wearables, body tracking, camera motion, music clock) to the projection rig as OSC. Off: send nothing.'
+  - name: Address
+    style: Str
+    label: Rig Address
+    startSection: true
+    default: 127.0.0.1
+    help: Computer that runs the rig. 127.0.0.1 = this computer.
+  - name: Port
+    style: Int
+    label: Rig Port
+    default: 9000
+    min: 1.0
+    max: 65535.0
+    clampMin: true
+    clampMax: true
+    normMin: 1.0
+    normMax: 65535.0
+    help: UDP port the rig listens on (9000, agreed with the rig).
+  - name: Rate
+    style: Float
+    label: Rate (per second)
+    default: 60
+    min: 1.0
+    max: 120.0
+    clampMin: true
+    clampMax: true
+    normMin: 1.0
+    normMax: 120.0
+    help: How many times a second the continuous values (tilt, hands, motion) are sent. Hits, buttons, notes and phase changes are always sent at once.
+  - name: Bpm
+    style: Float
+    label: Song BPM
+    max: 300.0
+    clampMin: true
+    normMax: 200.0
+    help: Tempo of the song, for /clock/beat while the music plays. 0 = no beats sent.
+  - name: Test
+    style: Toggle
+    label: Test Signals
+    startSection: true
+    help: 'On: send made-up values for every address instead of the real inputs (moving tilt, a hit every 2 s), so the rig can be tested with no sensors or camera.'
+  - name: Status
+    style: Str
+    startSection: true
+    readOnly: true
+    help: What is being sent, updated once a second.
+parameters:
+  parentshortcut: OscOut
+  opshortcut: OscOut
+color: [0.3, 0.5, 0.9]
+tags:
+- tdxn
+- tdxn_exclude:Status
+operators:
+- name: osc_frame
+  type: executeDAT
+  parameters:
+    fromop: =parent()
+    frameend: true
+    file: project1/osc_out/osc_frame.py
+    syncfile: true
+  position: [400, 0]
+  size: [130, 90]
+  color: [0.9, 0.3, 0.4]
+  tags:
+  - py
+- name: osc_logic
+  type: textDAT
+  parameters:
+    file: project1/osc_out/osc_logic.py
+    syncfile: true
+    language: python
+  position: [400, -400]
+  size: [130, 90]
+  color: [0.9, 0.3, 0.4]
+  tags:
+  - py
+- name: oscout_rig
+  type: oscoutDAT
+  parameters:
+    active: =parent.OscOut.par.Active
+    address: =parent.OscOut.par.Address
+    port: =parent.OscOut.par.Port
+    fromop: =parent()
+  position: [800, 0]
+  size: [130, 90]
+  color: [0.67, 0.67, 0.67]
+  dat_read_only: true
+- name: sel_signals
+  type: selectCHOP
+  parameters:
+    chops: ../inputs/signals
+    channames: serial_w1_pitch serial_w1_roll serial_w1_act serial_w1_gx serial_w1_gy serial_w1_gz serial_w1_still serial_w1_live serial_w1_hit serial_w1_btn serial_w1_hitdir serial_w2_pitch serial_w2_roll serial_w2_act serial_w2_gx serial_w2_gy serial_w2_gz serial_w2_still serial_w2_live serial_w2_hit serial_w2_btn serial_w2_hitdir serial_w3_pitch serial_w3_roll serial_w3_act serial_w3_gx serial_w3_gy serial_w3_gz serial_w3_still serial_w3_live serial_w3_hit serial_w3_btn serial_w3_hitdir pose_x pose_hand_l pose_hand_r pose_spread pose_energy pose_present pose_zone camera_motion camera_left camera_right
+    autoexportroot: =parent()
+  size: [130, 90]
+  color: [0.67, 0.67, 0.67]
+annotations:
+- name: annotate1
+  mode: annotate
+  title: Inputs to the projection rig (OSC)
+  text: 'sel_signals keeps the input channels osc_logic needs (from inputs/signals). osc_frame runs at frame end: osc_logic.Sender turns them, the music clock, notes and phase into OSC messages, and oscout_rig sends them to the rig (OSC page: address, port, rate, BPM, Test Signals). Address list v0.2: global-knowledge/coms/dance-workshop--projection-mapping-rig/osc-addresses.md. Never rename an address.'
+  position: [-70, -470]
+  size: [1070, 730]
+  color: [0.45, 0.45, 0.45]

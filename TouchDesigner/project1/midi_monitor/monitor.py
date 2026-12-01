@@ -1,21 +1,20 @@
 """MIDI monitor: show each Note On in the MIDI file for Hold Time seconds as it plays.
 
-Like the engine, it is driven by the playback position, so pause, seek and
-Reset show exactly the notes due at that point. The big number is the note
-number used in the MIDI assignment table; the line below adds the note names
-(60 = C4) and the playback time.
+It is driven by the playback position, so pause, seek and Reset show
+exactly the notes due at that point. The big number is the note number (as
+used for the phase notes); the line below adds the note names (60 = C4) and
+the playback time. Notes come from transport/midi_notes.
 """
 
 FLASH_S = 0.15
 
 
 def onFrameStart(frame):
-	engine = getattr(op, 'Engine', None)
 	transport = getattr(op, 'Transport', None)
-	if engine is None or transport is None:
+	if transport is None:
 		return
-	sl = engine.op('show_logic').module
-	notes, _ = engine.op('engine').module.noteOns()
+	sl = transport.op('midi_notes').module
+	notes, _ = sl.noteOns()
 	t = float(transport.time.seconds)
 	hold = max(0.1, float(parent.Monitor.par.Holdtime.eval()))
 	recent = sl.recentNotes(notes, t, hold)

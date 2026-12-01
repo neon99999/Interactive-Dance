@@ -26,36 +26,6 @@ class Keys(unittest.TestCase):
 		self.assertEqual(pl.NUM_PHASES, 10)
 
 
-class Snapshots(unittest.TestCase):
-
-	def test_round_trip(self):
-		snaps = {1: {'particles': {'Energy': 0.25, 'Colour': 'fire'}}, 10: {'noise': {'Visible': 1}}}
-		back = pl.readSnapshots(pl.snapshotRows(snaps))
-		self.assertEqual(back, {1: {'particles': {'Energy': '0.25', 'Colour': 'fire'}}, 10: {'noise': {'Visible': '1'}}})
-
-	def test_rows_have_a_header_and_skip_bad_phases(self):
-		rows = pl.snapshotRows({0: {'a': {'B': 1}}, 11: {'a': {'B': 1}}, 3: {'a': {'B': 2}}})
-		self.assertEqual(rows[0], ['phase', 'comp', 'par', 'value'])
-		self.assertEqual(rows[1:], [['3', 'a', 'B', '2']])
-
-	def test_empty_or_wrong_table_is_no_snapshots(self):
-		self.assertEqual(pl.readSnapshots([]), {})
-		self.assertEqual(pl.readSnapshots([['phase', 'event', 'on']]), {})
-
-	def test_values_compare_as_text(self):
-		self.assertEqual(pl.valueText(0.5), '0.5')
-		self.assertEqual(pl.valueText(1.0), '1')
-		self.assertEqual(pl.valueText(True), '1')
-		self.assertEqual(pl.valueText('fire'), 'fire')
-
-	def test_changed_settings(self):
-		stored = {'particles': {'Energy': '0.5', 'Size': '1'}}
-		self.assertEqual(pl.changedSettings({'particles': {'Energy': 0.5, 'Size': 1}}, stored), {})
-		self.assertEqual(pl.changedSettings({'particles': {'Energy': 0.7, 'Size': 1}}, stored),
-			{'particles': {'Energy': 0.7}})
-		self.assertEqual(pl.changedSettings({'noise': {'Speed': 1}}, stored), {'noise': {'Speed': 1}})
-
-
 class FollowTheSong(unittest.TestCase):
 
 	def test_switches_and_phase_at(self):
