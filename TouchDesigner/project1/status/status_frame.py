@@ -43,6 +43,12 @@ def section(name):
 	return SECTIONS.get(str(name), SECTIONS['webcam'])
 
 
+def onStart():
+	"""Project start: open the status window (full screen) when Open on Start is on."""
+	if parent.Status.par.Openonstart.eval():
+		run("op.Status.op('window').par.winopen.pulse()", delayFrames=30)   # after the project has loaded
+
+
 def onFrameStart(frame):
 	if frame % EVERY_FRAMES:
 		return
