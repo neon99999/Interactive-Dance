@@ -20,10 +20,17 @@ STALE_SECONDS = 1.0
 _lastText = None
 _lastResultAt = None
 ResultAge = 0.0
+_parsed = [None, None]   # [text, points] of the last parsed result
 
 
 def onSetupParameters(scriptOp):
-	return
+	"""Frame (Cook page, expression absTime.frame): reading it makes this CHOP cook every frame."""
+	page = next((pg for pg in scriptOp.customPages if pg.name == 'Cook'), None) or scriptOp.appendCustomPage('Cook')
+	if scriptOp.par['Frame'] is None:
+		par = page.appendInt('Frame', label='Frame')[0]
+		par.expr = 'absTime.frame'
+		par.readOnly = True
+		par.help = 'absTime.frame. onCook reads it while Source is Webcam or Test, so the CHOP cooks every frame.'
 
 
 def onPulse(par):
@@ -39,10 +46,21 @@ def onCook(scriptOp):
 	if _tracker is None:
 		_tracker = signals.PoseTracker()
 	_matchMediapipeCooking(source == 'camera')
+	if source in ('camera', 'test') and scriptOp.par['Frame'] is not None:
+		# Cook every frame. Without this the CHOP cooked only when MediaPipe's pose
+		# DAT changed, so a frozen result (MediaPipe with no picture, or a result
+		# loaded with the project) was never found stale and stayed 'dancer seen'.
+		scriptOp.par.Frame.eval()
 	if source == 'camera':
 		results = op('mediapipe/MediaPipe/pose')
 		text = results.text if results is not None else None
-		points = signals.parsePose(text) if text is not None else None
+		if text is None:
+			points = None
+		elif text == _parsed[0]:
+			points = _parsed[1]   # now cooked every frame: parse only a new result
+		else:
+			points = signals.parsePose(text)
+			_parsed[:] = [text, points]
 		if text != _lastText or _lastResultAt is None or not points:
 			# A new result, or an empty one: MediaPipe repeats the same empty
 			# text while nobody is in view, which is not a stall.

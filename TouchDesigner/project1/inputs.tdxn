@@ -294,6 +294,13 @@ operators:
   parameters:
     callbacks: pose_chop_callbacks
     autoexportroot: =parent()
+  custom_pars:
+    Cook:
+    - name: Frame
+      style: Int
+      readOnly: true
+      help: absTime.frame. onCook reads it while Source is Webcam or Test, so the CHOP cooks every frame.
+      value: =absTime.frame
   position: [400, -4200]
   size: [130, 90]
   color: [0.67, 0.67, 0.67]
