@@ -1,10 +1,12 @@
 """status_frame: a few times a second, write the status lines into status_lines.
 
-The status page is the main hub: in one window, the settings of one part
-(Section menu: webcam, body tracking, wearables, OSC, video, music, phases ...),
-whether every input works and what goes to the projection rig, the OSC
-messages (Show Messages on osc_out) and the monitors. text_status draws
-status_lines; pars_section shows the chosen section's parameters.
+The status page is the main hub. Left: the settings of one part (Section
+menu: webcam, body tracking, wearables, OSC, video, music, phases ...) and,
+below them, the status text (whether every input works and what goes to the
+projection rig). Right, large: one view (Main menu: camera and body, camera
+picture, wearables, MIDI notes, OSC messages). text_status draws
+status_lines; pars_section shows the chosen section's parameters; view_main
+shows mainView(Main).
 Labels go through lang (English / Spanish).
 """
 
@@ -21,6 +23,19 @@ SECTION_LABELS = {
 	'webcam': 'Webcam', 'body': 'Body Tracking', 'wearables': 'Wearables (Serial)', 'rig': 'OSC to the Rig',
 	'video': 'Video to the Rig (Spout)', 'music': 'Music and MIDI', 'phases': 'Phases', 'test': 'Test Inputs',
 	'oscin': 'OSC In', 'monitor': 'Wearable Monitor', 'language': 'Language / Idioma'}
+
+# Main menu (Status page) -> the TOP shown large by view_main (relative to status).
+MAIN_VIEWS = {
+	'camera': '../pose_monitor/null_out', 'picture': '../video_out/sel_camera',
+	'wearables': '../wearable_monitor/null_out', 'midi': '../midi_monitor/null_out', 'osc': 'text_osc'}
+MAIN_LABELS = {
+	'camera': 'Camera and Body', 'picture': 'Camera Picture (to the Rig)', 'wearables': 'Wearables',
+	'midi': 'MIDI Notes', 'osc': 'OSC Messages'}
+
+
+def mainView(name):
+	"""The TOP path for a Main menu value; unknown -> camera."""
+	return MAIN_VIEWS.get(str(name), MAIN_VIEWS['camera'])
 
 
 def section(name):
