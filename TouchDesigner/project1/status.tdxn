@@ -1,6 +1,6 @@
 format: tdxn
 version: '2.2'
-build: 3
+build: 4
 generator: Embody/6.2.76
 td_build: 099.2025.32280
 network_path: /project1/status
@@ -14,8 +14,12 @@ type_defaults:
       bgcolorg: =ui.colors['parms.dialog.bg'][1]
       bgcolorr: =ui.colors['parms.dialog.bg'][0]
       builtin: false
+      hmode: anchors
       repocomp: =me
       resizecomp: =me
+      rightanchor: 0
+      rightoffset: 560
+      vmode: anchors
       w: 600
     size: [160, 130]
     color: [0.67, 0.67, 0.67]
@@ -83,8 +87,9 @@ custom_pars:
     - OSC Messages
     help: 'What the large area of the status window shows: camera and tracked body, the camera picture sent to the rig, the wearables, the MIDI notes, or the OSC messages (Show Messages turns on by itself).'
 parameters:
-  w: 1920
-  h: 1000
+  w: 1601
+  h: 900
+  sizefromwindow: true
   resizecomp: =me
   repocomp: =me
   parentshortcut: Status
@@ -100,10 +105,9 @@ operators:
     title: Live inputs - status
     justifyh: center
     justifyv: center
-    dpiscaling: native
     size: custom
-    winw: 1920
-    winh: 1000
+    winw: 1600
+    winh: 900
   position: [400, -400]
   size: [160, 130]
   color: [0.67, 0.67, 0.67]
@@ -112,6 +116,11 @@ operators:
   parameters:
     w: 600
     h: 420
+    hmode: anchors
+    rightanchor: 0
+    rightoffset: 560
+    vmode: anchors
+    topanchor: 0.5
     resizecomp: =me
     repocomp: =me
     top: text_status
@@ -124,6 +133,8 @@ operators:
     parscope: Section Main
     y: 900
     h: 100
+    bottomanchor: 1
+    bottomoffset: -64
   position: [1600, 0]
 - name: text_osc
   type: textTOP
@@ -134,8 +145,8 @@ operators:
     positiony: -10
     bgcolorr: 0.05
     bgcolorg: 0.07
-    resolutionw: 1280
-    resolutionh: 970
+    resolutionw: =max(64, min(1280, parent.Status.op('view_main').width))
+    resolutionh: =max(64, min(1280, parent.Status.op('view_main').height))
   position: [800, -800]
 - name: view_main
   type: opviewerCOMP
@@ -144,6 +155,9 @@ operators:
     x: 600
     w: 1320
     h: 1000
+    hmode: anchors
+    leftoffset: 560
+    vmode: anchors
     resizecomp: =me
     repocomp: =me
   position: [1200, -800]
@@ -172,8 +186,8 @@ operators:
     positiony: -20
     bgcolorr: 0.08
     bgcolorg: 0.08
-    resolutionw: 600
-    resolutionh: 420
+    resolutionw: =max(64, min(1280, parent.Status.op('box_text').width))
+    resolutionh: =max(64, min(1280, parent.Status.op('box_text').height))
   position: [800, 0]
 - name: pars_section
   type: parameterCOMP
@@ -182,6 +196,8 @@ operators:
     pagescope: =op('status_frame').module.section(parent.Status.par.Section.eval())[1]
     y: 420
     h: 480
+    bottomanchor: 0.5
+    topoffset: -64
   position: [1600, -800]
 - name: status_frame
   type: executeDAT
@@ -205,7 +221,7 @@ annotations:
 - name: annotate1
   mode: annotate
   title: Status page
-  text: 'The main hub. Open: select status, Status page > Open Status Window (op.Status.par.Openwindow.pulse()). Left top: pars_hub (Section and Main View menus). Left middle: pars_section (the chosen section''s parameters; status_frame.SECTIONS maps Section -> component and page). Left bottom: box_text shows text_status (status_lines, written by status_frame 4 times a second). Right, large: view_main shows status_frame.mainView(Main): pose_monitor, the camera picture (video_out/sel_camera), wearable_monitor, midi_monitor, or text_osc (osc_out/message_log; status_pars turns Show Messages on only for this view). window: 1920x1000 at native pixels.'
+  text: 'The main hub. Open: select status, Status page > Open Status Window (op.Status.par.Openwindow.pulse()). Left top: pars_hub (Section and Main View menus). Left middle: pars_section (the chosen section''s parameters; status_frame.SECTIONS maps Section -> component and page). Left bottom: box_text shows text_status (status_lines, written by status_frame 4 times a second). Right, large: view_main shows status_frame.mainView(Main): pose_monitor, the camera picture (video_out/sel_camera), wearable_monitor, midi_monitor, or text_osc (osc_out/message_log; status_pars turns Show Messages on only for this view). Layout adapts to any window size: status takes its size from the window (Size from Window); children use anchors (left column 560 px wide: pars_hub top 64 px, pars_section upper half, box_text lower half; view_main fills the rest). text_status and text_osc take their resolution from their panel (max 1280, the Non-Commercial limit). window opens at 1600x900 with DPI scaling; resize or maximize it freely.'
   position: [-70, -1070]
   size: [1900, 1330]
   color: [0.45, 0.45, 0.45]
