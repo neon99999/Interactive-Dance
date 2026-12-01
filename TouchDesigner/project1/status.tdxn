@@ -18,7 +18,7 @@ type_defaults:
       repocomp: =me
       resizecomp: =me
       rightanchor: 0
-      rightoffset: 560
+      rightoffset: =max(420, 0.3 * parent.Status.width)
       vmode: anchors
       w: 600
     size: [160, 130]
@@ -124,7 +124,7 @@ operators:
     h: 420
     hmode: anchors
     rightanchor: 0
-    rightoffset: 560
+    rightoffset: =max(420, 0.3 * parent.Status.width)
     vmode: anchors
     topanchor: 0.5
     resizecomp: =me
@@ -162,7 +162,7 @@ operators:
     w: 1320
     h: 1000
     hmode: anchors
-    leftoffset: 560
+    leftoffset: =max(420, 0.3 * parent.Status.width)
     vmode: anchors
     resizecomp: =me
     repocomp: =me
@@ -228,7 +228,7 @@ annotations:
 - name: annotate1
   mode: annotate
   title: Status page
-  text: 'The main hub. Open: select status, Status page > Open Status Window (op.Status.par.Openwindow.pulse()). Left top: pars_hub (Section and Main View menus). Left middle: pars_section (the chosen section''s parameters; status_frame.SECTIONS maps Section -> component and page). Left bottom: box_text shows text_status (status_lines, written by status_frame 4 times a second). Right, large: view_main shows status_frame.mainView(Main): pose_monitor, the camera picture (video_out/sel_camera), wearable_monitor, midi_monitor, or text_osc (osc_out/message_log; status_pars turns Show Messages on only for this view). Layout adapts to any window size: status takes its size from the window (Size from Window); children use anchors (left column 560 px wide: pars_hub top 64 px, pars_section upper half, box_text lower half; view_main fills the rest). text_status and text_osc take their resolution from their panel (max 1280, the Non-Commercial limit). window fills the primary display (Opening Size: Fill) with DPI scaling; status_frame.onStart opens it 30 frames after project start while Open on Start is on. Escape closes it.'
+  text: 'The main hub. Open: select status, Status page > Open Status Window (op.Status.par.Openwindow.pulse()). Left top: pars_hub (Section and Main View menus). Left middle: pars_section (the chosen section''s parameters; status_frame.SECTIONS maps Section -> component and page). Left bottom: box_text shows text_status (status_lines, written by status_frame 4 times a second). Right, large: view_main shows status_frame.mainView(Main): pose_monitor, the camera picture (video_out/sel_camera), wearable_monitor, midi_monitor, or text_osc (osc_out/message_log; status_pars turns Show Messages on only for this view). Layout adapts to any window size: status takes its size from the window (Size from Window); children use anchors (left column 30% of the width, at least 420 px: pars_hub top 64 px, pars_section upper half, box_text lower half; view_main fills the rest). text_status and text_osc take their resolution from their panel (max 1280, the Non-Commercial limit). window fills the primary display (Opening Size: Fill) with DPI scaling; status_frame.onStart opens it 30 frames after project start while Open on Start is on. Escape closes it.'
   position: [-70, -1070]
   size: [1900, 1330]
   color: [0.45, 0.45, 0.45]
