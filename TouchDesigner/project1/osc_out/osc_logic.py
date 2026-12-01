@@ -15,6 +15,7 @@ new address and raise VERSION instead.
   events      sent once, when they happen (a hit, a button press, a note)
 """
 
+import collections
 import math
 
 VERSION = '0.2'
@@ -203,3 +204,52 @@ def testSignals(now):
 	s['camera_left'] = 0.5 + 0.5 * math.sin(now * 1.1)
 	s['camera_right'] = 0.5 + 0.5 * math.cos(now * 1.1)
 	return s
+
+
+# ---------------------------------------------------------------- message log
+# Show Messages (osc_out OSC page): the latest value of every address, grouped,
+# and the last events (hits, buttons, notes, beats, phase, and states that changed).
+
+EVENT_ADDRESSES = ('/clock/beat', '/midi/note')   # play and phase are states: logged when they change
+EVENT_NAMES = ('hit', 'btn')
+LOG_EVENTS = 12
+
+
+def _fmt(value):
+	if isinstance(value, float):
+		return ('%.2f' % value).lstrip('0') if 0.0 <= value < 1.0 else '%.2f' % value
+	return str(value)
+
+
+class MessageLog:
+	"""Remembers what was sent, for the status page. Pure Python."""
+
+	def __init__(self):
+		self.values = {}
+		self.events = collections.deque(maxlen=LOG_EVENTS)
+
+	def record(self, messages, stamp):
+		"""messages: [(address, args)] sent this frame; stamp: a short time text."""
+		for address, args in messages:
+			text = ' '.join(_fmt(a) for a in args)
+			name = address.rsplit('/', 1)[-1]
+			is_event = address in EVENT_ADDRESSES or name in EVENT_NAMES
+			changed_state = (not is_event and address not in ('/inputs/ping', '/inputs/version', '/clock/time')
+				and not isinstance(args[0], float) and self.values.get(address) != text)
+			if is_event or changed_state:
+				self.events.appendleft('%s  %s %s' % (stamp, address, text))
+			self.values[address] = text
+
+	def lines(self):
+		"""Grouped latest values, then the last events (newest first)."""
+		groups = collections.OrderedDict()
+		order = ('/wearable', '/pose', '/camera', '/clock', '/midi', '/show', '/inputs')
+		def key(address):
+			first = '/' + address.split('/')[1]
+			return (order.index(first) if first in order else len(order), address)
+		for address in sorted(self.values, key=key):
+			head, name = address.rsplit('/', 1)
+			groups.setdefault(head, []).append('%s %s' % (name, self.values[address]))
+		out = ['%s  %s' % (head, '  '.join(items)) for head, items in groups.items()]
+		out += ['', 'EVENTS'] + list(self.events)
+		return out

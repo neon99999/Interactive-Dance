@@ -5,12 +5,16 @@ Settings are on the osc_out COMP's OSC page. Address list v0.2:
 global-knowledge/coms/dance-workshop--projection-mapping-rig/osc-addresses.md
 """
 
+import time
+
 _sender = None
-_status = {'next': 0.0, 'count': 0}
+_log = None
+_status = {'next': 0.0, 'count': 0, 'nextlog': 0.0}
+LOG_EVERY_S = 0.25
 
 
 def onFrameEnd(frame):
-	global _sender
+	global _sender, _log
 	comp = parent.OscOut
 	logic = op('osc_logic').module
 	if _sender is None or not isinstance(_sender, logic.Sender):
@@ -35,14 +39,33 @@ def onFrameEnd(frame):
 		'bpm': comp.par.Bpm.eval(), 'phase': _int(op.Phases.par.Phase.eval()),
 		'notes': _notes(op.Transport.op('notes_now'))}
 	out = op('oscout_rig')
-	for address, args in _sender.step(now, signals, clock, comp.par.Rate.eval()):
+	messages = _sender.step(now, signals, clock, comp.par.Rate.eval())
+	for address, args in messages:
 		out.sendOSC(address, args)
 		_status['count'] += 1
+	_updateLog(comp, logic, messages, now)
 	if now >= _status['next']:
 		_status['next'] = now + 1.0
 		_setStatus(comp, '%s%d messages/s to %s:%d' % ('TEST: ' if comp.par.Test.eval() else '',
 			_status['count'], comp.par.Address.eval(), comp.par.Port.eval()))
 		_status['count'] = 0
+
+
+def _updateLog(comp, logic, messages, now):
+	"""Show Messages on: keep what was sent and write it to message_log a few times a second."""
+	global _log
+	if not comp.par.Showmessages.eval():
+		_log = None
+		return
+	if _log is None or not isinstance(_log, logic.MessageLog):
+		_log = logic.MessageLog()
+	_log.record(messages, time.strftime('%H:%M:%S'))
+	if now >= _status['nextlog']:
+		_status['nextlog'] = now + LOG_EVERY_S
+		text = '\n'.join(_log.lines())
+		table = op('message_log')
+		if table.text != text:
+			table.text = text
 
 
 def _notes(table):

@@ -1,13 +1,31 @@
 """status_frame: a few times a second, write the status lines into status_lines.
 
-The status page shows, in one window, whether every input works and what goes
-to the projection rig: webcam, wearables, body tracking, OSC, Spout video,
-music and phase. text_status draws status_lines; the monitors are shown by
-the view_* OP viewers. Labels go through lang (English / Spanish).
+The status page is the main hub: in one window, the settings of one part
+(Section menu: webcam, body tracking, wearables, OSC, video, music, phases ...),
+whether every input works and what goes to the projection rig, the OSC
+messages (Show Messages on osc_out) and the monitors. text_status draws
+status_lines; pars_section shows the chosen section's parameters.
+Labels go through lang (English / Spanish).
 """
 
 EVERY_FRAMES = 15
 WEARABLES = (1, 2, 3)
+
+# Section menu (Status page) -> (component, parameter page) shown by pars_section.
+SECTIONS = {
+	'webcam': ('inputs', 'Webcam'), 'body': ('inputs', 'Pose'), 'wearables': ('inputs', 'Serial'),
+	'rig': ('osc_out', 'OSC'), 'video': ('video_out', 'Spout'), 'music': ('transport', 'Transport'),
+	'phases': ('phases', 'Phases'), 'test': ('inputs', 'Simulated'), 'oscin': ('inputs', 'OSC'),
+	'monitor': ('wearable_monitor', 'Wearables'), 'language': ('lang', 'Language')}
+SECTION_LABELS = {
+	'webcam': 'Webcam', 'body': 'Body Tracking', 'wearables': 'Wearables (Serial)', 'rig': 'OSC to the Rig',
+	'video': 'Video to the Rig (Spout)', 'music': 'Music and MIDI', 'phases': 'Phases', 'test': 'Test Inputs',
+	'oscin': 'OSC In', 'monitor': 'Wearable Monitor', 'language': 'Language / Idioma'}
+
+
+def section(name):
+	"""(component, page) for a Section menu value; unknown -> webcam."""
+	return SECTIONS.get(str(name), SECTIONS['webcam'])
 
 
 def onFrameStart(frame):

@@ -7,6 +7,9 @@ network_path: /project1/osc_out
 options:
   include_dat_content: false
   include_storage: true
+type_defaults:
+  textDAT:
+    size: [130, 90]
 type: baseCOMP
 custom_pars:
   OSC:
@@ -55,6 +58,10 @@ custom_pars:
     label: Test Signals
     startSection: true
     help: 'On: send made-up values for every address instead of the real inputs (moving tilt, a hit every 2 s), so the rig can be tested with no sensors or camera.'
+  - name: Showmessages
+    style: Toggle
+    label: Show Messages
+    help: 'On: keep what is sent (latest value of every address, and the last hits, notes, phase changes) in message_log for the status page. Off: nothing is kept (no cost).'
   - name: Status
     style: Str
     startSection: true
@@ -87,7 +94,6 @@ operators:
     syncfile: true
     language: python
   position: [400, -400]
-  size: [130, 90]
   color: [0.9, 0.3, 0.4]
   tags:
   - py
@@ -102,6 +108,12 @@ operators:
   size: [130, 90]
   color: [0.67, 0.67, 0.67]
   dat_read_only: true
+- name: message_log
+  type: textDAT
+  position: [800, -400]
+  color: [0.67, 0.67, 0.67]
+  tags:
+  - tdxn_exclude:dat_content
 - name: sel_signals
   type: selectCHOP
   parameters:

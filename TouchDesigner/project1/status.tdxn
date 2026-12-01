@@ -1,6 +1,6 @@
 format: tdxn
 version: '2.2'
-build: 1
+build: 2
 generator: Embody/6.2.76
 td_build: 099.2025.32280
 network_path: /project1/status
@@ -8,13 +8,44 @@ options:
   include_dat_content: false
   include_storage: true
 type_defaults:
-  opviewerCOMP:
+  containerCOMP:
     parameters:
-      h: 450
+      h: 620
       repocomp: =me
       resizecomp: =me
-      w: 800
+      w: 660
+      y: 380
     size: [160, 130]
+    color: [0.67, 0.67, 0.67]
+  opviewerCOMP:
+    parameters:
+      repocomp: =me
+      resizecomp: =me
+      w: 660
+    size: [160, 130]
+    color: [0.67, 0.67, 0.67]
+  parameterCOMP:
+    parameters:
+      bgcolorb: =ui.colors['parms.dialog.bg'][2]
+      bgcolorg: =ui.colors['parms.dialog.bg'][1]
+      bgcolorr: =ui.colors['parms.dialog.bg'][0]
+      builtin: false
+      repocomp: =me
+      resizecomp: =me
+    size: [160, 130]
+    color: [0.67, 0.67, 0.67]
+  textTOP:
+    parameters:
+      alignx: left
+      aligny: top
+      bgalpha: 1
+      bgcolorb: 0.1
+      outputresolution: custom
+      resolutionh: 620
+      resolutionw: 660
+      text: ''
+      wordwrap: true
+    size: [130, 90]
     color: [0.67, 0.67, 0.67]
 type: containerCOMP
 custom_pars:
@@ -23,9 +54,37 @@ custom_pars:
     style: Pulse
     label: Open Status Window
     help: 'Open the status page in its own window: inputs, what goes to the rig, music and phase, with the body, wearable and MIDI monitors.'
+  - name: Section
+    style: Menu
+    default: webcam
+    menuNames:
+    - webcam
+    - body
+    - wearables
+    - rig
+    - video
+    - music
+    - phases
+    - test
+    - oscin
+    - monitor
+    - language
+    menuLabels:
+    - Webcam
+    - Body Tracking
+    - Wearables (Serial)
+    - OSC to the Rig
+    - Video to the Rig (Spout)
+    - Music and MIDI
+    - Phases
+    - Test Inputs
+    - OSC In
+    - Wearable Monitor
+    - Language / Idioma
+    help: 'Which settings the status window shows on the left: webcam, body tracking, wearables, OSC or video to the rig, music, phases, test inputs, OSC in, wearable monitor, language.'
 parameters:
-  w: 1600
-  h: 900
+  w: 1920
+  h: 1000
   resizecomp: =me
   repocomp: =me
   parentshortcut: Status
@@ -43,34 +102,68 @@ operators:
     justifyv: center
     dpiscaling: native
     size: custom
-    winw: 1600
-    winh: 900
+    winw: 1920
+    winh: 1000
   position: [400, -400]
   size: [160, 130]
   color: [0.67, 0.67, 0.67]
+- name: box_osc
+  type: containerCOMP
+  parameters:
+    x: 1260
+    display: =op.OscOut.par.Showmessages
+    top: text_osc
+  position: [1200, -1600]
 - name: box_text
   type: containerCOMP
   parameters:
-    y: 450
-    w: 800
-    h: 450
-    resizecomp: =me
-    repocomp: =me
+    x: 600
     top: text_status
   position: [1200, 0]
-  size: [160, 130]
-  color: [0.67, 0.67, 0.67]
+- name: pars_hub
+  type: parameterCOMP
+  parameters:
+    parscope: Section
+    y: 920
+    w: 330
+    h: 80
+  position: [1600, 0]
+- name: pars_log
+  type: parameterCOMP
+  parameters:
+    op: ../osc_out
+    parscope: Showmessages
+    x: 330
+    y: 920
+    w: 270
+    h: 80
+  position: [1600, -400]
+- name: text_osc
+  type: textTOP
+  parameters:
+    dat: ../osc_out/message_log
+    fontsizex: 13
+    positionx: 12
+    positiony: -10
+    bgcolorr: 0.05
+    bgcolorg: 0.07
+  position: [800, -800]
 - name: view_midi
   type: opviewerCOMP
   parameters:
     opviewer: ../midi_monitor
-    x: 800
-    y: 450
+    x: 1260
+    y: 380
+    h: 620
+    display: =not op.OscOut.par.Showmessages
   position: [1200, -1200]
 - name: view_pose
   type: opviewerCOMP
   parameters:
     opviewer: ../pose_monitor
+    opscale: 0.5
+    x: 600
+    h: 380
   position: [1200, -400]
 - name: status_pars
   type: parameterexecuteDAT
@@ -90,23 +183,20 @@ operators:
   type: textTOP
   parameters:
     dat: status_lines
-    text: ''
-    wordwrap: true
-    fontsizex: 17
+    fontsizex: 16
     positionx: 20
     positiony: -20
-    alignx: left
-    aligny: top
     bgcolorr: 0.08
     bgcolorg: 0.08
-    bgcolorb: 0.1
-    bgalpha: 1
-    outputresolution: custom
-    resolutionw: 800
-    resolutionh: 450
   position: [800, 0]
-  size: [130, 90]
-  color: [0.67, 0.67, 0.67]
+- name: pars_section
+  type: parameterCOMP
+  parameters:
+    op: ='../' + op('status_frame').module.section(parent.Status.par.Section.eval())[0]
+    pagescope: =op('status_frame').module.section(parent.Status.par.Section.eval())[1]
+    w: 600
+    h: 920
+  position: [1600, -800]
 - name: status_frame
   type: executeDAT
   parameters:
@@ -130,7 +220,7 @@ operators:
       Body tracking: nobody seen
 
     TO THE RIG
-      OSC: 114 messages/s to 127.0.0.1:9000
+      OSC: 122 messages/s to 127.0.0.1:9000
       Video: error: Unable to share DirectX Texture. Spout may not be Vulkan compatible on
 
     Music: paused  1.2 s     Phase: 9
@@ -139,13 +229,15 @@ operators:
   type: opviewerCOMP
   parameters:
     opviewer: ../wearable_monitor
-    x: 800
+    opscale: 0.5
+    x: 1260
+    h: 380
   position: [1200, -800]
 annotations:
 - name: annotate1
   mode: annotate
   title: Status page
-  text: 'Open: select status, Status page > Open Status Window (op.Status.par.Openwindow.pulse()). status_frame writes status_lines 4 times a second (webcam, wearables, body tracking, OSC, Spout video, music, phase; labels through lang); text_status draws them in box_text (top left). view_midi, view_pose and view_wearables show the monitors. window is 1600x900 at native pixels.'
-  position: [-70, -1270]
-  size: [1500, 1530]
+  text: 'The main hub. Open: select status, Status page > Open Status Window (op.Status.par.Openwindow.pulse()). Left: pars_hub (Section menu), pars_log (osc_out Show Messages), pars_section (the chosen section''s parameters; status_frame.SECTIONS maps Section -> component and page). Top middle: box_text shows text_status (status_lines, written by status_frame 4 times a second: webcam, wearables, body tracking, OSC, Spout video, music, phase). Top right: box_osc (osc_out/message_log: latest value of every address and the last events) while Show Messages is on, else view_midi. Bottom: view_pose, view_wearables. window: 1920x1000 at native pixels.'
+  position: [-70, -1670]
+  size: [1900, 1930]
   color: [0.45, 0.45, 0.45]

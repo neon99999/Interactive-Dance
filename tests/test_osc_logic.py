@@ -133,5 +133,30 @@ class SenderStep(unittest.TestCase):
 			self.assertIn('/camera/' + name, seen)
 
 
+class Log(unittest.TestCase):
+
+	def test_values_grouped_and_events(self):
+		log = ol.MessageLog()
+		log.record([('/wearable/1/pitch', [0.5]), ('/wearable/1/hit', [1, 3]), ('/wearable/1/still', [1])], '10:00:01')
+		log.record([('/wearable/1/still', [1]), ('/midi/note', [60])], '10:00:02')
+		lines = log.lines()
+		self.assertEqual(lines[:2], ['/wearable/1  hit 1 3  pitch .50  still 1', '/midi  note 60'])
+		events = lines[lines.index('EVENTS') + 1:]
+		self.assertEqual(events, ['10:00:02  /midi/note 60', '10:00:01  /wearable/1/still 1', '10:00:01  /wearable/1/hit 1 3'])
+
+	def test_phase_logged_only_when_it_changes(self):
+		log = ol.MessageLog()
+		log.record([('/show/phase', [2])], 'a')
+		log.record([('/show/phase', [2])], 'b')
+		log.record([('/show/phase', [3])], 'c')
+		events = log.lines()[log.lines().index('EVENTS') + 1:]
+		self.assertEqual(events, ['c  /show/phase 3', 'a  /show/phase 2'])
+
+	def test_ping_is_not_an_event(self):
+		log = ol.MessageLog()
+		log.record([('/inputs/ping', [1]), ('/clock/time', [3.0])], 't')
+		self.assertEqual(log.lines()[-1], 'EVENTS')
+
+
 if __name__ == '__main__':
 	unittest.main()
