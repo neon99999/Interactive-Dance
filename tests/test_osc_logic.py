@@ -133,6 +133,28 @@ class SenderStep(unittest.TestCase):
 			self.assertIn('/camera/' + name, seen)
 
 
+class ReceiverOff(unittest.TestCase):
+
+	def test_live_zero_reaches_the_rig_and_values_stop(self):
+		sender = ol.Sender()
+		on = {'serial_w1_live': 1.0, 'serial_w1_still': 0.0, 'serial_w1_pitch': 10.0, 'camera_motion': 0.2}
+		clock = {'play': 0, 'time': 0.0, 'bpm': 0, 'phase': 1, 'notes': []}
+		sender.step(0.0, on, clock)
+		off = ol.receiverOff(on)
+		self.assertNotIn('serial_w1_pitch', off)
+		sent = sender.step(0.1, off, clock)
+		self.assertIn(('/wearable/1/live', [0]), sent)
+		self.assertFalse([a for a, _ in sent if a == '/wearable/1/pitch'])
+		self.assertIn(('/camera/motion', [0.2]), sent)
+
+	def test_live_zero_repeats_with_the_ping(self):
+		sender = ol.Sender()
+		clock = {'play': 0, 'time': 0.0, 'bpm': 0, 'phase': 1, 'notes': []}
+		off = ol.receiverOff({})
+		sender.step(0.0, off, clock)
+		sent = sender.step(1.5, off, clock)
+		self.assertIn(('/wearable/3/live', [0]), sent)
+
 class Log(unittest.TestCase):
 
 	def test_values_grouped_and_events(self):

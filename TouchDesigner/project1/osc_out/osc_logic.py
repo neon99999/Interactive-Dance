@@ -46,6 +46,20 @@ def channelNames():
 	return names + list(POSE_CONTINUOUS.values()) + list(POSE_STATES.values()) + list(CAMERA_CONTINUOUS.values())
 
 
+def receiverOff(signals):
+	"""Signals while the wearable receiver is not read: every wearable live 0 and still 0, no other wearable channels.
+
+	The receiver's channels keep their last values when it stops. Dropping them
+	all also dropped live, so the rig never heard live 0 and kept the old
+	values. With live 0 the rig learns it (on the change and with each ping),
+	and continuousMessages sends no stale values."""
+	out = {k: v for k, v in signals.items() if not k.startswith('serial_')}
+	for n in WEARABLES:
+		out[_wearable(n, 'live')] = 0.0
+		out[_wearable(n, 'still')] = 0.0
+	return out
+
+
 def scale(value, low, high):
 	"""Raw value -> 0-1 over low..high, clamped."""
 	if high == low:
