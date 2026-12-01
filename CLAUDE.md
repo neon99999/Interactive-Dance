@@ -49,7 +49,7 @@ Read its `CLAUDE.md` first, then the relevant topic file at the start of a sessi
 - Write the submission (format in `inbox/README.md`, project name `Dance Workshop`) as a draft in the scratchpad, then run `powershell -NoProfile -ExecutionPolicy Bypass -File "C:\Users\mwadd\Documents\Claude\td-knowledge-tools\td-submit-lesson.ps1" -Draft <draft.md>`.
 - Record only verified knowledge, never secrets. Do not pull, commit, rebase or push the knowledge repo; the scheduled sync does that.
 
-Project-specific status and configuration stay in this repo (DEVELOPMENT_STATUS.md, README.md).
+Project-specific status and configuration stay in this repo (README.md; old status in docs/archive/).
 
 ## Practice
 - Verify claims with an independent check before reporting them done.

@@ -1,6 +1,6 @@
 format: tdxn
 version: '2.2'
-build: 2
+build: 3
 generator: Embody/6.2.76
 td_build: 099.2025.32280
 network_path: /project1/status
@@ -213,18 +213,8 @@ operators:
   position: [400, 0]
   size: [130, 90]
   color: [0.67, 0.67, 0.67]
-  dat_content: |-
-    INPUTS
-      Webcam: No webcam chosen: pick one in Webcam above.
-      Wearables: COM5 not found: plug in the receiver
-      Body tracking: nobody seen
-
-    TO THE RIG
-      OSC: 122 messages/s to 127.0.0.1:9000
-      Video: error: Unable to share DirectX Texture. Spout may not be Vulkan compatible on
-
-    Music: paused  1.2 s     Phase: 9
-  dat_content_format: text
+  tags:
+  - tdxn_exclude:dat_content
 - name: view_wearables
   type: opviewerCOMP
   parameters:

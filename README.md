@@ -14,7 +14,7 @@ What it does now:
 - monitor panels for MIDI notes, wearable sensors and body tracking
 - English and Spanish labels for the monitors
 
-**Status:** the development milestones are done and tested inside TouchDesigner on Windows. The wearables have run on a breadboard and MediaPipe with a webcam on the show laptop; macOS is untested; see [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
+**Status:** the development milestones are done and tested inside TouchDesigner on Windows. The wearables have run on a breadboard and MediaPipe with a webcam on the show laptop; macOS is untested; see [docs/archive/DEVELOPMENT_STATUS.md](docs/archive/DEVELOPMENT_STATUS.md) (old, from the visual project).
 
 ## Requirements
 
@@ -443,7 +443,7 @@ Firmware/                  wearable motion sensor firmware (PlatformIO, see Firm
 media/test/                test audio, MIDI and image
 tests/                     plain-Python unit tests
 tools/                     helper scripts
-DEVELOPMENT_STATUS.md      what is done, tested, untested and known
+docs/archive/              old plans and status from the visual project
 ```
 
 The components are saved as text (`.tdxn` and `.py`) by [Embody](https://github.com/dylanroscover/Embody), so changes show up clearly in git. `CLAUDE.md`, `AGENTS.md` and `.claude/` hold instructions for AI coding assistants working on the project.
