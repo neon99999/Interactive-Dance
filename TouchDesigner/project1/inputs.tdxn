@@ -197,7 +197,20 @@ custom_pars:
   - name: Posemask
     style: Toggle
     label: Body Mask
-    help: 'Off (default): body tracking only, steadiest tracking. On: MediaPipe also finds the dancer''s outline (a body mask) for the Video Feedback instrument''s Echo: Dancer. It roughly halves how often MediaPipe updates the body (measured: 14 to 9 times a second, with gaps up to 2 s), so turn it on only when you use Echo: Dancer.'
+    help: 'Off (default): body tracking only, steadiest tracking. On: MediaPipe also finds the dancer''s outline and Dance sends it to the rig (Spout "body_mask"). It roughly halves how often MediaPipe updates the body (measured: 14 to 9 times a second, with gaps up to 2 s), so turn it on only when the rig uses the mask. If the mask lags, set Tracking Size smaller.'
+  - name: Posesize
+    style: Menu
+    label: Tracking Size
+    default: '1280'
+    menuNames:
+    - '1280'
+    - '960'
+    - '640'
+    menuLabels:
+    - 1280 x 720 (sharpest picture)
+    - 960 x 540
+    - 640 x 360 (fastest)
+    help: 'Size of the webcam picture MediaPipe works on. Smaller is faster: body tracking and the body mask update more often and lag less, but the camera picture sent to the rig (Spout "camera") is less sharp. Measured on a mini PC: 640 x 360 raised body tracking from 14 to 18 updates a second. Use 640 x 360 when the body mask lags. A change restarts the webcam in MediaPipe for a few seconds.'
   - name: Posesmooth
     style: Float
     label: Smoothing (s)

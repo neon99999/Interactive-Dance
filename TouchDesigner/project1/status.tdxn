@@ -92,8 +92,8 @@ custom_pars:
     - OSC Messages
     help: 'What the large area of the status window shows: camera and tracked body, the camera picture sent to the rig, the wearables, the MIDI notes, or the OSC messages (Show Messages turns on by itself).'
 parameters:
-  w: 1280
-  h: 649
+  w: 1707
+  h: 996
   sizefromwindow: true
   resizecomp: =me
   repocomp: =me

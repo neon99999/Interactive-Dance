@@ -89,7 +89,8 @@ def _matchMediapipeCooking(wanted):
 	"""MediaPipe (and its browser) runs only while Source is Camera. pose_settings switches it on a change;
 	this also covers a project opened with Source already on Camera. It also
 	keeps MediaPipe's segmentation matching the Body Mask toggle, its overlay
-	drawing off (a clean picture for the visuals) and its webcam on the Device."""
+	drawing off (a clean picture for the visuals), its picture size on Tracking Size
+	and its webcam on the Device."""
 	settings = op('pose_settings').module
 	if not settings.mediapipeRunningMatches(wanted):
 		run('args[0].setMediapipeRunning(args[1])', settings, wanted, delayFrames=1)
@@ -98,6 +99,10 @@ def _matchMediapipeCooking(wanted):
 	if wanted and plugin is not None and plugin.par.Detectsegments.eval() != mask:
 		run('args[0].par.Detectsegments = args[1]', plugin, mask, delayFrames=1)
 	if wanted and plugin is not None:
+		width = int(parent.Inputs.par.Posesize.eval() or 1280)   # Tracking Size: smaller is faster
+		if int(plugin.par.Resolutionw.eval()) != width:
+			run('args[0].par.Resolutionw = args[1]; args[0].par.Resolutionh = args[1] * 9 // 16',
+				plugin, width, delayFrames=1)
 		if plugin.par.Showoverlays.eval():
 			run('args[0].par.Showoverlays = False', plugin, delayFrames=1)
 		if absTime.frame % 60 == 0:
