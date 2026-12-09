@@ -25,6 +25,9 @@ PREFIX_Y = HEIGHT - 94  # second header line: the signal name prefix
 # receiver's display: activity, acceleration (ax ay az, in g: the axis bars),
 # rotation speed (gx gy gz), then the tilt worked out from them.
 SIGNAL_ROWS = ('act', 'ax', 'ay', 'az', 'gx', 'gy', 'gz', 'pitch', 'roll', 'hit', 'still', 'btn')
+# The simple view (Show Rotation and Tilt off) leaves out gx gy gz pitch roll.
+# glsl_panel skips the same rows (uRanges.w), so keep the two in step.
+DETAIL_ROWS = ('gx', 'gy', 'gz', 'pitch', 'roll')
 MODES = {1: 'WRIST', 2: 'ANKLE'}
 DIRECTIONS = {1: 'fwd', 2: 'back', 3: 'up', 4: 'down', 5: 'left', 6: 'right'}
 
@@ -48,6 +51,13 @@ def slots():
 	"""glsl_panel's uSlots: how many cards, then the 0-based wearable index in each card."""
 	shown = visibleWearables()
 	return [len(shown)] + [w - 1 for w in shown] + [0] * (3 - len(shown))
+
+
+def shownRows():
+	"""The signal rows on each card: all of SIGNAL_ROWS, or without DETAIL_ROWS in the simple view."""
+	if parent.Wearables.par.Details.eval():
+		return SIGNAL_ROWS
+	return tuple(name for name in SIGNAL_ROWS if name not in DETAIL_ROWS)
 
 
 def rowY(row):
@@ -97,6 +107,6 @@ def onCook(scriptOp):
 			mode = MODES.get(int(read('mode')), '')
 			scriptOp.appendRow([round(x), TITLE_Y + TEXT_Y, 'W%d   %s' % (w, mode)])
 			scriptOp.appendRow([round(x), PREFIX_Y + TEXT_Y, 'serial_w%d_...' % w])
-		for row, name in enumerate(SIGNAL_ROWS):
+		for row, name in enumerate(shownRows()):
 			text = valueText(name, read) if rightSide else name
 			scriptOp.appendRow([round(x), round(rowY(row)) + TEXT_Y, text])

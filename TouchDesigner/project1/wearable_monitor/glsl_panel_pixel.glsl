@@ -5,7 +5,7 @@
 // (inputs 1 and 2, white on transparent; coloured here).
 
 uniform vec4 uLayout;  // pad, header height, row height, label width (pixels)
-uniform vec4 uRanges;  // value width (pixels), gyro range (dps), accel range (g), unused
+uniform vec4 uRanges;  // value width (pixels), gyro range (dps), accel range (g), details (1 = all rows)
 uniform vec4 uSlots;   // number of cards, then the 0-based wearable in cards 0, 1, 2
 
 layout(location = 0) out vec4 fragColor;
@@ -72,8 +72,12 @@ void main() {
     float bx0 = x0 + pad + uLayout.w;
     float bx1 = x1 - pad - uRanges.x;
     float row = (res.y - header - p.y) / rowH;
-    int r = int(floor(row));
-    float yc = res.y - header - rowH * (float(r) + 0.5);
+    int shownRow = int(floor(row));
+    float yc = res.y - header - rowH * (float(shownRow) + 0.5);
+    // Simple view: rows 4-8 (gx gy gz pitch roll) are left out, so the shown
+    // row 4 is hit. r is always the full-layout row.
+    bool details = uRanges.w > 0.5;
+    int r = details || shownRow < 4 ? shownRow : shownRow + 5;
 
     if (row >= 0.0 && r < ROWS) {
         // Thin divider between rows.
