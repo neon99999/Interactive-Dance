@@ -5,7 +5,9 @@ Python (tests/test_pose_signals.py). pose_chop_callbacks feeds it the pose
 results text from the plugin every frame.
 
 Landmarks are in image coordinates: x 0-1 left to right, y 0-1 top to
-bottom. Left and right are the dancer's own, as MediaPipe names them.
+bottom. Left and right are the dancer's own. MediaPipe names them for an
+unmirrored picture; the plugin mirrors the webcam (its Flip, Wflip, is on),
+which swaps them, so pose_chop puts them back with swapSides.
 Sizes are measured in torso lengths (shoulders to hips), so the values stay
 the same whether the dancer is near the camera or far from it. When the hips
 are out of the picture (a close webcam), the torso is estimated from the
@@ -80,6 +82,20 @@ def parsePose(text):
 		except (KeyError, TypeError, ValueError):
 			return None
 	return points
+
+
+# MediaPipe's left/right landmark pairs (eyes, ears, mouth, arms, hands, legs, feet).
+SIDE_PAIRS = ((1, 4), (2, 5), (3, 6), (7, 8), (9, 10)) + tuple((i, i + 1) for i in range(11, 33, 2))
+
+
+def swapSides(points):
+	"""The landmarks with left and right exchanged, for a mirrored picture. None stays None."""
+	if not points:
+		return points
+	swapped = list(points)
+	for left, right in SIDE_PAIRS:
+		swapped[left], swapped[right] = points[right], points[left]
+	return swapped
 
 
 def _mid(a, b):

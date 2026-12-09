@@ -20,7 +20,7 @@ STALE_SECONDS = 1.0
 _lastText = None
 _lastResultAt = None
 ResultAge = 0.0
-_parsed = [None, None]   # [text, points] of the last parsed result
+_parsed = [None, None, None]   # [text, mirrored, points] of the last parsed result
 
 
 def onSetupParameters(scriptOp):
@@ -54,13 +54,19 @@ def onCook(scriptOp):
 	if source == 'camera':
 		results = op('mediapipe/MediaPipe/pose')
 		text = results.text if results is not None else None
+		plugin = op('mediapipe/MediaPipe')
+		# The plugin mirrors the webcam (Flip on), so MediaPipe's left is the
+		# dancer's right: swap them back, so hand_l is the dancer's own left hand.
+		mirrored = bool(plugin.par.Wflip.eval()) if plugin is not None and plugin.par['Wflip'] is not None else False
 		if text is None:
 			points = None
-		elif text == _parsed[0]:
-			points = _parsed[1]   # now cooked every frame: parse only a new result
+		elif text == _parsed[0] and mirrored == _parsed[1]:
+			points = _parsed[2]   # now cooked every frame: parse only a new result
 		else:
 			points = signals.parsePose(text)
-			_parsed[:] = [text, points]
+			if mirrored:
+				points = signals.swapSides(points)
+			_parsed[:] = [text, mirrored, points]
 		if text != _lastText or _lastResultAt is None or not points:
 			# A new result, or an empty one: MediaPipe repeats the same empty
 			# text while nobody is in view, which is not a stall.

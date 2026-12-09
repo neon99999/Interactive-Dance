@@ -166,7 +166,7 @@ Body tracking uses the [MediaPipe TouchDesigner plugin](https://github.com/torin
 |---|---|---|
 | `pose_present` | nobody seen | a dancer is seen |
 | `pose_x` | left edge of the picture | right edge (**Flip Left/Right** reverses it) |
-| `pose_hand_l`, `pose_hand_r` | hand at hip height (0.5 = one torso length above the hips) | hand two torso lengths above the hips (arm straight up) |
+| `pose_hand_l`, `pose_hand_r` (the dancer's own left and right hand, also in the mirrored webcam picture) | hand at hip height (0.5 = one torso length above the hips) | hand two torso lengths above the hips (arm straight up) |
 | `pose_spread` | hands together | arms stretched wide |
 | `pose_energy` | standing still | big, fast movement (**Energy Sensitivity** scales it) |
 

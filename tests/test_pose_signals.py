@@ -91,6 +91,23 @@ class Measure(unittest.TestCase):
 		self.assertIn('pose_hand_r', v)
 
 
+class SwapSides(unittest.TestCase):
+	def test_mirrored_picture_gives_the_dancers_own_hands(self):
+		# In a mirrored picture MediaPipe's left wrist is the dancer's right one.
+		points = standing(wristL=(0.6, 0.4, 1.0), wristR=(0.4, 0.2, 1.0))
+		v = ps.measure(ps.swapSides(points))
+		self.assertAlmostEqual(v['pose_hand_l'], 1.0)
+		self.assertAlmostEqual(v['pose_hand_r'], 0.5)
+
+	def test_every_pair_swapped_once(self):
+		points = [(float(i), 0.0, 1.0) for i in range(ps.NUM_LANDMARKS)]
+		swapped = ps.swapSides(points)
+		self.assertEqual(swapped[ps.L_WRIST], points[ps.R_WRIST])
+		self.assertEqual(swapped[0], points[0])  # the nose has no pair
+		self.assertEqual(ps.swapSides(swapped), points)
+		self.assertIsNone(ps.swapSides(None))
+
+
 class Tracker(unittest.TestCase):
 
 	def test_first_frame_is_not_smoothed(self):

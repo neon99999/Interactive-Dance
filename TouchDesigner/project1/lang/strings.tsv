@@ -1,8 +1,8 @@
 ﻿key	en	es
 signal.pose_present	Body: dancer seen	Cuerpo: bailarín visible
 signal.pose_x	Body: position left-right	Cuerpo: posición izquierda-derecha
-signal.pose_hand_l	Body: left hand height	Cuerpo: altura mano izquierda
-signal.pose_hand_r	Body: right hand height	Cuerpo: altura mano derecha
+signal.pose_hand_l	Body: the dancer's own left hand, height	Cuerpo: mano izquierda de quien baila, altura
+signal.pose_hand_r	Body: the dancer's own right hand, height	Cuerpo: mano derecha de quien baila, altura
 signal.pose_spread	Body: arms spread	Cuerpo: apertura de brazos
 signal.pose_energy	Body: energy	Cuerpo: energía
 signal.pose_zone	Body: zone number	Cuerpo: número de zona
