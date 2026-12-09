@@ -62,7 +62,13 @@ MIN_VISIBILITY = 0.5   # below this a landmark is treated as not seen
 MIN_TORSO = 0.02       # a smaller torso (fraction of the picture) is noise, not a dancer
 SPAN_TORSOS = 2.8      # wrist-to-wrist distance with arms stretched wide, in torso lengths
 TORSO_PER_SHOULDER = 1.3  # torso length / shoulder width, used when the hips are not seen
-ENERGY_FULL = 3.0      # average movement in torso lengths per second that reads as 1
+# Average movement in torso lengths per second that reads as 1. It was 3.0 while
+# energy was measured per frame, which read about twice too high; 1.5 keeps the
+# same feel.
+ENERGY_FULL = 1.5
+# Landmark jitter: a point standing still moves about this much (torso lengths)
+# between results. It is taken off each point's movement, so stillness reads 0.
+ENERGY_JITTER = 0.02
 REACH_TORSOS = 1.4     # hips-to-wrist distance across with the arm stretched out to the side
 # Level: hips-to-ankles height in torso lengths. Standing is about 1.6; a deep
 # crouch about 0.5 (estimates from body proportions; check with a dancer).
@@ -235,10 +241,12 @@ class PoseTracker:
 		self.lastTime = None
 		self.lastSeen = None
 		self.jump = JumpDetector()
+		self.energy = 0.0
+		self.resultTime = None   # time of the last new body tracking result
 
 	def update(self, points, now, smooth=0.1, sensitivity=1.0, hold=0.5, flipX=False, zones=3, zoneMargin=0.05,
-			jumpSensitivity=1.0):
-		"""Signals for this frame. now, smooth and hold are in seconds; zoneMargin is a fraction of the picture width."""
+			jumpSensitivity=1.0, energySmooth=0.3):
+		"""Signals for this frame. now, smooth, energySmooth and hold are in seconds; zoneMargin is a fraction of the picture width."""
 		dt = now - self.lastTime if self.lastTime is not None else 0.0
 		self.lastTime = now
 		found = measure(points)
@@ -247,6 +255,8 @@ class PoseTracker:
 				self.values = dict.fromkeys(SIGNALS, 0.0)
 				self.previous = None
 				self.jump.reset()
+				self.energy = 0.0
+				self.resultTime = None
 			self.values['pose_jump'] = 0.0
 			return dict(self.values)
 		self.lastSeen = now
@@ -259,20 +269,28 @@ class PoseTracker:
 			for name in FLIPPED:
 				if name in found:
 					found[name] = 1.0 - found[name]
-		energy = 0.0
-		if self.previous is not None and dt > 0:
-			moved = [_dist(points[i], self.previous[i]) for i in ENERGY_POINTS
-				if points[i][2] >= MIN_VISIBILITY and self.previous[i][2] >= MIN_VISIBILITY]
-			if moved:
-				speed = sum(moved) / len(moved) / torso / dt
-				energy = clamp01(speed / ENERGY_FULL * sensitivity)
-		found['pose_energy'] = energy
+		# Energy is measured only between two different results, over the time
+		# between them. The CHOP cooks every frame (60 a second) but MediaPipe
+		# gives about 14 results a second: measured per frame, energy read 0 on
+		# repeated frames and 4 times too high on new ones, so it was noisy.
+		if self.previous is None or points != self.previous:
+			if self.previous is not None and self.resultTime is not None and now > self.resultTime:
+				moved = [max(0.0, _dist(points[i], self.previous[i]) / torso - ENERGY_JITTER) for i in ENERGY_POINTS
+					if points[i][2] >= MIN_VISIBILITY and self.previous[i][2] >= MIN_VISIBILITY]
+				if moved:
+					speed = sum(moved) / len(moved) / (now - self.resultTime)
+					self.energy = clamp01(speed / ENERGY_FULL * sensitivity)
+			self.previous = points
+			self.resultTime = now
+		found['pose_energy'] = self.energy
 		firstFrame = self.values['pose_present'] == 0.0
-		if firstFrame or smooth <= 0:
-			alpha = 1.0
-		else:
-			alpha = 1.0 - math.exp(-dt / smooth) if dt > 0 else 0.0
 		for name, value in found.items():
+			# Energy has its own, longer smoothing: it is a speed, so it jumps more than a position.
+			seconds = max(smooth, energySmooth) if name == 'pose_energy' else smooth
+			if firstFrame or seconds <= 0:
+				alpha = 1.0
+			else:
+				alpha = 1.0 - math.exp(-dt / seconds) if dt > 0 else 0.0
 			self.values[name] += alpha * (value - self.values[name])
 		self.values['pose_present'] = 1.0
 		self.values['pose_jump'] = jump
@@ -280,7 +298,6 @@ class PoseTracker:
 		self.values['pose_zone'] = float(zone)
 		for i in range(1, MAX_ZONES + 1):
 			self.values['pose_zone%d' % i] = 1.0 if i == zone else 0.0
-		self.previous = points
 		return dict(self.values)
 
 

@@ -154,6 +154,29 @@ class Tracker(unittest.TestCase):
 		self.assertGreater(energyFor(0.01, 2.0), small)
 		self.assertLessEqual(energyFor(0.5, 10.0), 1.0)
 
+	def test_energy_is_steady_when_results_are_slower_than_frames(self):
+		# 60 frames a second, a new result every 4th frame (15 a second, like
+		# MediaPipe); the left wrist moves at a steady 1.5 torso lengths a second.
+		t = ps.PoseTracker()
+		readings = []
+		for frame in range(240):
+			result = frame // 4
+			wrist = (0.6, 0.6 - 0.02 * result, 1.0)   # 0.02 a result = 0.3 a second
+			v = t.update(standing(wristL=wrist), frame / 60, smooth=0.1)
+			readings.append(v['pose_energy'])
+		late = readings[120:]
+		self.assertGreater(min(late), 0.0)
+		# Average change from one frame to the next: measured per frame it was 0.03.
+		change = sum(abs(a - b) for a, b in zip(late, late[1:])) / len(late)
+		self.assertLess(change, 0.005)
+
+	def test_standing_still_with_jitter_reads_zero(self):
+		t = ps.PoseTracker()
+		for frame in range(60):
+			jitter = 0.002 * (frame % 2)   # 0.01 torso lengths: below ENERGY_JITTER
+			v = t.update([(x + jitter, y, vis) for x, y, vis in standing()], frame / 15, smooth=0)
+		self.assertEqual(v['pose_energy'], 0.0)
+
 	def test_holds_through_a_short_dropout_then_clears(self):
 		t = ps.PoseTracker()
 		t.update(standing(cx=0.3), 0.0)

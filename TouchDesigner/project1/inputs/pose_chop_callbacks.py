@@ -84,7 +84,8 @@ def onCook(scriptOp):
 		sensitivity=settings.Posesensitivity.eval(), hold=settings.Posehold.eval(),
 		flipX=bool(settings.Poseflipx.eval()), zones=settings.Posezones.eval(),
 		zoneMargin=settings.Posezonemargin.eval(),
-		jumpSensitivity=settings.Posejump.eval() if settings['Posejump'] is not None else 1.0)
+		jumpSensitivity=settings.Posejump.eval() if settings['Posejump'] is not None else 1.0,
+		energySmooth=settings.Poseenergysmooth.eval() if settings['Poseenergysmooth'] is not None else 0.3)
 	scriptOp.clear()
 	scriptOp.isTimeSlice = False
 	scriptOp.numSamples = 1

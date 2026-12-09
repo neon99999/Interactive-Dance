@@ -246,6 +246,8 @@ inputs.Posesize.help	Size of the webcam picture MediaPipe works on. Smaller is f
 inputs.Posesmooth.label	Smoothing (s)	Suavizado (s)
 inputs.Posesmooth.help	Time in seconds that pose signals take to follow the dancer. Raise it if values jitter, lower it if they feel late. 0: no smoothing.	Segundos que tardan las señales pose en seguir al bailarín. Súbelo si tiemblan, bájalo si llegan tarde. 0: sin suavizado.
 inputs.Posesensitivity.label	Energy Sensitivity	Sensibilidad de energía
+inputs.Poseenergysmooth.label	Energy Smoothing (s)	Suavizado de energía (s)
+inputs.Poseenergysmooth.help	Smoothing for pose_energy only, in seconds (Smoothing is used if it is longer). Raise it for a calmer energy; lower it for a faster response.	Suavizado solo para pose_energy, en segundos (se usa Suavizado si es mayor). Súbelo para una energía más tranquila; bájalo para una respuesta más rápida.
 inputs.Posejump.label	Jump Sensitivity	Sensibilidad de salto
 inputs.Posejump.help	How easily pose_jump fires. 1: the feet rise 2 torso lengths a second. Raise it if jumps are missed; lower it if standing up or a kick reads as a jump.	Facilidad con que se activa pose_jump. 1: los pies suben 2 largos de torso por segundo. Súbelo si se pierden saltos; bájalo si levantarse o una patada cuentan como salto.
 inputs.Posesensitivity.help	Multiplies pose_energy. Raise it if pose_energy stays small during big movement.	Multiplica pose_energy. Súbelo si pose_energy se queda pequeño con movimientos grandes.

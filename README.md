@@ -168,7 +168,7 @@ Body tracking uses the [MediaPipe TouchDesigner plugin](https://github.com/torin
 | `pose_x` | left edge of the picture | right edge (**Flip Left/Right** reverses it) |
 | `pose_hand_l`, `pose_hand_r` (the dancer's own left and right hand, also in the mirrored webcam picture) | hand at hip height (0.5 = one torso length above the hips) | hand two torso lengths above the hips (arm straight up) |
 | `pose_spread` | hands together | arms stretched wide |
-| `pose_energy` | standing still | big, fast movement (**Energy Sensitivity** scales it) |
+| `pose_energy` | standing still (small landmark jitter is ignored) | big, fast movement: the head, arms and legs moving 1.5 torso lengths a second on average (**Energy Sensitivity** scales it; **Energy Smoothing**, default 0.3 s, calms it). Measured only between new MediaPipe results |
 | `pose_handx_l`, `pose_handx_r` | arm stretched out to the picture left (0.5 = in line with the hips) | arm stretched out to the picture right (**Flip Left/Right** reverses it) |
 | `pose_level` | deep crouch (hips 0.5 torso lengths above the ankles; the knees are used when the ankles are not seen) | standing (1.6 torso lengths) |
 | `pose_lean` | upper body leaning 45 degrees to the picture left (0.5 = upright) | 45 degrees to the picture right (**Flip Left/Right** reverses it) |

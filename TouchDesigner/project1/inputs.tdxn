@@ -225,6 +225,12 @@ custom_pars:
     clampMin: true
     normMax: 5.0
     help: Multiplies pose_energy. Raise it if pose_energy stays small during big movement.
+  - name: Poseenergysmooth
+    style: Float
+    label: Energy Smoothing (s)
+    default: 0.3
+    clampMin: true
+    help: Smoothing for pose_energy only, in seconds (Smoothing is used if it is longer). Raise it for a calmer energy; lower it for a faster response.
   - name: Posejump
     style: Float
     label: Jump Sensitivity
