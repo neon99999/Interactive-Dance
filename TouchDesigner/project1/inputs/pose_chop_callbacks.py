@@ -83,7 +83,8 @@ def onCook(scriptOp):
 	values = _tracker.update(points, now, smooth=settings.Posesmooth.eval(),
 		sensitivity=settings.Posesensitivity.eval(), hold=settings.Posehold.eval(),
 		flipX=bool(settings.Poseflipx.eval()), zones=settings.Posezones.eval(),
-		zoneMargin=settings.Posezonemargin.eval())
+		zoneMargin=settings.Posezonemargin.eval(),
+		jumpSensitivity=settings.Posejump.eval() if settings['Posejump'] is not None else 1.0)
 	scriptOp.clear()
 	scriptOp.isTimeSlice = False
 	scriptOp.numSamples = 1

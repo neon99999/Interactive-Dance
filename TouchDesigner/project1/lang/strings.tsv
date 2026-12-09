@@ -5,6 +5,11 @@ signal.pose_hand_l	Body: the dancer's own left hand, height	Cuerpo: mano izquier
 signal.pose_hand_r	Body: the dancer's own right hand, height	Cuerpo: mano derecha de quien baila, altura
 signal.pose_spread	Body: arms spread	Cuerpo: apertura de brazos
 signal.pose_energy	Body: energy	Cuerpo: energía
+signal.pose_handx_l	Body: left hand, side to side from the body	Cuerpo: mano izquierda, de lado a lado desde el cuerpo
+signal.pose_handx_r	Body: right hand, side to side from the body	Cuerpo: mano derecha, de lado a lado desde el cuerpo
+signal.pose_level	Body: level (crouch 0, standing 1)	Cuerpo: nivel (agachado 0, de pie 1)
+signal.pose_lean	Body: lean left-right	Cuerpo: inclinación izquierda-derecha
+signal.pose_jump	Body: jump	Cuerpo: salto
 signal.pose_zone	Body: zone number	Cuerpo: número de zona
 signal.pose_zone1	Body: in zone 1	Cuerpo: en zona 1
 signal.pose_zone2	Body: in zone 2	Cuerpo: en zona 2
@@ -241,6 +246,8 @@ inputs.Posesize.help	Size of the webcam picture MediaPipe works on. Smaller is f
 inputs.Posesmooth.label	Smoothing (s)	Suavizado (s)
 inputs.Posesmooth.help	Time in seconds that pose signals take to follow the dancer. Raise it if values jitter, lower it if they feel late. 0: no smoothing.	Segundos que tardan las señales pose en seguir al bailarín. Súbelo si tiemblan, bájalo si llegan tarde. 0: sin suavizado.
 inputs.Posesensitivity.label	Energy Sensitivity	Sensibilidad de energía
+inputs.Posejump.label	Jump Sensitivity	Sensibilidad de salto
+inputs.Posejump.help	How easily pose_jump fires. 1: the feet rise 2 torso lengths a second. Raise it if jumps are missed; lower it if standing up or a kick reads as a jump.	Facilidad con que se activa pose_jump. 1: los pies suben 2 largos de torso por segundo. Súbelo si se pierden saltos; bájalo si levantarse o una patada cuentan como salto.
 inputs.Posesensitivity.help	Multiplies pose_energy. Raise it if pose_energy stays small during big movement.	Multiplica pose_energy. Súbelo si pose_energy se queda pequeño con movimientos grandes.
 inputs.Posehold.label	Hold When Lost (s)	Mantener al perderlo (s)
 inputs.Posehold.help	When MediaPipe loses the dancer for less than this many seconds, the pose signals keep their last values; after that they drop to 0.	Si MediaPipe pierde al bailarín menos de estos segundos, las señales pose mantienen su último valor; después bajan a 0.
@@ -257,10 +264,15 @@ pose.source.test	TEST DANCER	BAILARÍN DE PRUEBA
 pose.source.off	OFF	APAGADO
 pose.zone	ZONE	ZONA
 pose.x	Position	Posición
-pose.hand_l	Left hand	Mano izq.
-pose.hand_r	Right hand	Mano der.
+pose.hand_l	Left hand: height	Mano izq.: altura
+pose.hand_r	Right hand: height	Mano der.: altura
+pose.handx_l	Left hand: side	Mano izq.: lado
+pose.handx_r	Right hand: side	Mano der.: lado
 pose.spread	Arms spread	Apertura
 pose.energy	Energy	Energía
+pose.level	Level (crouch - stand)	Nivel (agachado - de pie)
+pose.lean	Lean	Inclinación
+pose.jump	Jump	Salto
 pose.nocamera	Webcam page: set Use to Body Tracking	Página Webcam: pon Uso en Seguimiento del cuerpo
 target.particles.visible	Particles: on	Partículas: encendidas
 target.particles.opacity	Particles: opacity	Partículas: opacidad

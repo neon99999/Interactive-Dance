@@ -12,12 +12,19 @@ uniform vec4 uRows;    // row height, pad, -, -
 layout(location = 0) out vec4 fragColor;
 
 const int PRESENT = 0, IMAGEX = 1, HAND_L = 2, HAND_R = 3, SPREAD = 4, ENERGY = 5;
-const int ZONE = 6, ZONES = 7, MARGIN = 8, FLIP = 9, SOURCE = 10, SEEN = 11, POINTS = 12;
+const int ZONE = 6, ZONES = 7, MARGIN = 8, FLIP = 9, SOURCE = 10, SEEN = 11;
+const int HANDX_L = 12, HANDX_R = 13, LEVEL = 14, LEAN = 15, JUMP = 16, POINTS = 17;
+// Right column rows, in labels_callbacks BARS order: 9 bars, then the jump lamp.
+const int NUM_BARS = 9;
+const int BAR_VALUE[NUM_BARS] = int[](IMAGEX, HAND_L, HAND_R, HANDX_L, HANDX_R, SPREAD, ENERGY, LEVEL, LEAN);
+// Bars for values with 0.5 in the middle (side to side) fill from the centre.
+const bool BAR_CENTRED[NUM_BARS] = bool[](false, false, false, true, true, false, false, false, true);
 const int NUM_BONES = 12;
 const ivec2 BONES[NUM_BONES] = ivec2[](
     ivec2(11, 12), ivec2(11, 13), ivec2(13, 15), ivec2(12, 14), ivec2(14, 16), ivec2(11, 23),
     ivec2(12, 24), ivec2(23, 24), ivec2(23, 25), ivec2(25, 27), ivec2(24, 26), ivec2(26, 28));
-const float BAR_H = 16.0;
+const float BAR_H = 10.0;
+const float BAR_BELOW = 14.0;   // bar centre below the row y (the label is above it)
 
 const vec3 BG = vec3(0.035, 0.04, 0.05);
 const vec3 CARD = vec3(0.075, 0.085, 0.10);
@@ -28,8 +35,10 @@ const vec3 DIM = vec3(0.36, 0.39, 0.44);
 const vec3 C_LIVE = vec3(0.45, 0.85, 0.60);
 const vec3 C_ZONE = vec3(1.00, 0.70, 0.25);
 const vec3 C_BODY = vec3(0.30, 0.82, 0.76);
-const vec3 C_BAR[5] = vec3[](vec3(1.00, 0.70, 0.25), vec3(0.42, 0.60, 1.00), vec3(0.92, 0.38, 0.38),
-    vec3(0.76, 0.62, 0.96), vec3(0.42, 0.85, 0.48));
+const vec3 C_BAR[NUM_BARS] = vec3[](vec3(1.00, 0.70, 0.25), vec3(0.42, 0.60, 1.00), vec3(0.92, 0.38, 0.38),
+    vec3(0.42, 0.60, 1.00), vec3(0.92, 0.38, 0.38), vec3(0.76, 0.62, 0.96), vec3(0.42, 0.85, 0.48),
+    vec3(0.30, 0.82, 0.76), vec3(1.00, 0.56, 0.16));
+const vec3 C_JUMP = vec3(1.00, 0.56, 0.16);
 
 float value(int k) {
     return texelFetch(sTD2DInputs[0], ivec2(0, k), 0).r;
@@ -115,14 +124,22 @@ void main() {
         float lampOn = source != 0 && present > 0.5 ? 1.0 : 0.0;
         float dl = length(p - vec2(x0 + 10.0, res.y - 115.0));
         if (dl < 9.0) col = mix(TRACK, C_LIVE, lampOn);
-        for (int r = 0; r < 5; r++) {
-            float yc = uLayout.w - uRows.x * float(r) - 12.0;
+        for (int r = 0; r < NUM_BARS; r++) {
+            float yc = uLayout.w - uRows.x * float(r) - BAR_BELOW;
             if (abs(p.y - yc) < BAR_H * 0.5 && p.x >= x0 && p.x < x1) {
-                float v = clamp(value(r == 0 ? IMAGEX : r == 1 ? HAND_L : r == 2 ? HAND_R : r == 3 ? SPREAD : ENERGY), 0.0, 1.0);
+                float v = clamp(value(BAR_VALUE[r]), 0.0, 1.0);
                 if (r == 0 && flip) v = 1.0 - v;
-                col = p.x < x0 + v * (x1 - x0) && present > 0.5 ? C_BAR[r] : TRACK;
+                float start = BAR_CENTRED[r] ? 0.5 : 0.0;
+                float a = x0 + min(start, v) * (x1 - x0);
+                float b = x0 + max(start, v) * (x1 - x0);
+                col = p.x >= a && p.x < b && present > 0.5 ? C_BAR[r] : TRACK;
+                if (BAR_CENTRED[r] && abs(p.x - 0.5 * (x0 + x1)) < 1.0) col = TICK;
             }
         }
+        // Jump lamp: lit when a jump starts, fading over JUMP_SHOW_S (panel_values).
+        float jy = uLayout.w - uRows.x * float(NUM_BARS) - BAR_BELOW;
+        float dj = length(p - vec2(x0 + 10.0, jy));
+        if (dj < 9.0) col = mix(TRACK, C_JUMP, clamp(value(JUMP), 0.0, 1.0));
     }
     // Dark band behind the Status line at the top of the camera picture, so the
     // text stays readable over a bright picture or the drawn body.

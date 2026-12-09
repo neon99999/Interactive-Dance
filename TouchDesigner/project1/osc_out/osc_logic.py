@@ -18,7 +18,7 @@ new address and raise VERSION instead.
 import collections
 import math
 
-VERSION = '0.2'
+VERSION = '0.3'   # 0.3: /pose/level, lean, handx_l, handx_r, jump
 WEARABLES = (1, 2, 3)
 
 # Wearable signal -> its raw range; sent as 0-1.
@@ -30,8 +30,10 @@ WEARABLE_EVENTS = ('hit', 'btn')   # the wearable holds the flag at 1 for about 
 HITDIR_MAX = 6
 
 POSE_CONTINUOUS = {'x': 'pose_x', 'hand_l': 'pose_hand_l', 'hand_r': 'pose_hand_r',
-	'spread': 'pose_spread', 'energy': 'pose_energy'}
+	'spread': 'pose_spread', 'energy': 'pose_energy',
+	'handx_l': 'pose_handx_l', 'handx_r': 'pose_handx_r', 'level': 'pose_level', 'lean': 'pose_lean'}
 POSE_STATES = {'present': 'pose_present', 'zone': 'pose_zone'}
+POSE_EVENTS = {'jump': 'pose_jump'}   # pose_jump holds 1 for about 150 ms
 CAMERA_CONTINUOUS = {'motion': 'camera_motion', 'left': 'camera_left', 'right': 'camera_right'}
 
 PING_INTERVAL_S = 1.0
@@ -43,7 +45,8 @@ def channelNames():
 	for n in WEARABLES:
 		names += ['serial_w%d_%s' % (n, s) for s in
 			list(WEARABLE_CONTINUOUS) + list(WEARABLE_STATES) + list(WEARABLE_EVENTS) + ['hitdir']]
-	return names + list(POSE_CONTINUOUS.values()) + list(POSE_STATES.values()) + list(CAMERA_CONTINUOUS.values())
+	return (names + list(POSE_CONTINUOUS.values()) + list(POSE_STATES.values()) + list(POSE_EVENTS.values())
+		+ list(CAMERA_CONTINUOUS.values()))
 
 
 def receiverOff(signals):
@@ -120,6 +123,9 @@ def changeMessages(signals, prev):
 			value = int(round(float(signals[chan])))
 			if chan not in prev or int(round(float(prev[chan]))) != value:
 				out.append(('/pose/' + name, [value]))
+	for name, chan in POSE_EVENTS.items():
+		if chan in signals and _isOn(signals[chan]) and not _isOn(prev.get(chan)):
+			out.append(('/pose/' + name, [1]))
 	return out
 
 
@@ -129,7 +135,7 @@ def stateMessages(signals):
 
 
 def _isEvent(chan):
-	return any(chan.endswith('_' + name) for name in WEARABLE_EVENTS)
+	return any(chan.endswith('_' + name) for name in WEARABLE_EVENTS) or chan in POSE_EVENTS.values()
 
 
 def beatOf(seconds, bpm):
@@ -214,6 +220,11 @@ def testSignals(now):
 	s['pose_spread'] = 0.5 + 0.5 * math.sin(now * 0.4)
 	s['pose_energy'] = 0.5 + 0.5 * math.sin(now * 1.7)
 	s['pose_zone'] = min(5, int(x * 5) + 1)
+	s['pose_handx_l'] = 0.5 + 0.4 * math.sin(now * 0.6)
+	s['pose_handx_r'] = 0.5 + 0.4 * math.cos(now * 0.5)
+	s['pose_level'] = 0.5 + 0.5 * math.sin(now * 0.3)
+	s['pose_lean'] = 0.5 + 0.4 * math.sin(now * 0.45)
+	s['pose_jump'] = 1 if (now % 4.0) < 0.15 else 0				   # a jump every 4 s
 	s['camera_motion'] = 0.5 + 0.5 * math.sin(now * 2.1)
 	s['camera_left'] = 0.5 + 0.5 * math.sin(now * 1.1)
 	s['camera_right'] = 0.5 + 0.5 * math.cos(now * 1.1)
@@ -225,7 +236,7 @@ def testSignals(now):
 # and the last events (hits, buttons, notes, beats, phase, and states that changed).
 
 EVENT_ADDRESSES = ('/clock/beat', '/midi/note')   # play and phase are states: logged when they change
-EVENT_NAMES = ('hit', 'btn')
+EVENT_NAMES = ('hit', 'btn', 'jump')
 LOG_EVENTS = 12
 
 

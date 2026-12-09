@@ -11,10 +11,12 @@ PICTURE_W, PICTURE_H = 960, 540   # camera picture, top left; 16:9 like MediaPip
 STRIP_H = HEIGHT - PICTURE_H      # zone strip under the picture
 PANEL_X = PICTURE_W               # value column on the right
 PAD = 24
-ROW = 70                          # one value row in the right column
-ROWS_TOP = HEIGHT - 190           # centre of the first value row
+ROW = 44                          # one value row in the right column: label, bar below it
+ROWS_TOP = HEIGHT - 160           # first value row
+LABEL_DY = 8                      # label centre above the row y (glsl_panel draws the bar 14 below it)
 TEXT_Y = -10                      # Text TOP draws a centred line about this much above its y
-BARS = ('x', 'hand_l', 'hand_r', 'spread', 'energy')
+# Same order as glsl_panel's rows; jump is a lamp, the others bars.
+BARS = ('x', 'hand_l', 'hand_r', 'handx_l', 'handx_r', 'spread', 'energy', 'level', 'lean', 'jump')
 
 
 def T(key):
@@ -48,7 +50,10 @@ def onCook(scriptOp):
 		status = T('pose.seen') if read('present') > 0.5 else T('pose.none')
 	scriptOp.appendRow([x0 + 30, HEIGHT - 115 + TEXT_Y, status])
 	for row, name in enumerate(BARS):
-		scriptOp.appendRow([x0, rowY(row) + 18 + TEXT_Y, T('pose.' + name)])
+		if name == 'jump':   # right of the jump lamp, on its line
+			scriptOp.appendRow([x0 + 28, rowY(row) - 14 + TEXT_Y, T('pose.' + name)])
+		else:
+			scriptOp.appendRow([x0, rowY(row) + LABEL_DY + TEXT_Y, T('pose.' + name)])
 	zone = int(read('zone') + 0.5)
 	scriptOp.appendRow([x0, 60 + TEXT_Y, '%s  %s' % (T('pose.zone'), zone if zone else '-')])
 	# Zone numbers, centred in their blocks of the strip (mirrored with Flip Left/Right).

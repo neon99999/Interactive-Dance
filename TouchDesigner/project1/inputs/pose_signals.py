@@ -18,11 +18,22 @@ Signals, 0-1 unless noted:
   pose_x        where the dancer is across the picture (hips), 0 left, 1 right
   pose_hand_l   left hand height: 0 at the hips, 0.5 one torso above, 1 two torsos above
   pose_hand_r   right hand height, the same scale
+  pose_handx_l  left hand across, from the body: 0.5 in line with the hips, 0 or 1
+                the arm stretched out to the side (picture left 0, right 1)
+  pose_handx_r  right hand across, the same scale
   pose_spread   distance between the hands: 0 together, 1 arms stretched wide
+  pose_level    how high the body is: 0 a deep crouch, 1 standing (hips to ankles)
+  pose_lean     the upper body's tilt: 0.5 upright, 0 leaning 45 degrees to the
+                picture left, 1 to the picture right
+  pose_jump     1 for JUMP_HOLD seconds when a jump starts (both ankles, or the
+                hips when the ankles are not seen, rise fast), else 0. An event:
+                it is not smoothed.
   pose_energy   how much the arms, legs and head are moving
   pose_zone     which stage zone the dancer is in, 1 to the number of zones
                 (counted from pose_x = 0); 0 when nobody is seen
   pose_zone1 .. pose_zone5   1 while the dancer is in that zone, else 0
+
+Flip Left/Right reverses pose_x, pose_handx_l/r and pose_lean together.
 
 Zones split pose_x into equal parts. To stop a dancer standing on a border
 from flickering between two zones, the dancer must cross the border by the
@@ -36,18 +47,31 @@ NOSE = 0
 L_SHOULDER, R_SHOULDER = 11, 12
 L_WRIST, R_WRIST = 15, 16
 L_HIP, R_HIP = 23, 24
+L_KNEE, R_KNEE = 25, 26
+L_ANKLE, R_ANKLE = 27, 28
 # Head, elbows, wrists, knees and ankles: the points whose movement counts as energy.
 ENERGY_POINTS = (0, 13, 14, 15, 16, 25, 26, 27, 28)
 NUM_LANDMARKS = 33
 
 MAX_ZONES = 5
 ZONE_SIGNALS = ('pose_zone',) + tuple('pose_zone%d' % i for i in range(1, MAX_ZONES + 1))
-SIGNALS = ('pose_present', 'pose_x', 'pose_hand_l', 'pose_hand_r', 'pose_spread', 'pose_energy') + ZONE_SIGNALS
+SIGNALS = ('pose_present', 'pose_x', 'pose_hand_l', 'pose_hand_r', 'pose_spread', 'pose_energy',
+	'pose_handx_l', 'pose_handx_r', 'pose_level', 'pose_lean', 'pose_jump') + ZONE_SIGNALS
+FLIPPED = ('pose_x', 'pose_handx_l', 'pose_handx_r', 'pose_lean')   # reversed by Flip Left/Right
 MIN_VISIBILITY = 0.5   # below this a landmark is treated as not seen
 MIN_TORSO = 0.02       # a smaller torso (fraction of the picture) is noise, not a dancer
 SPAN_TORSOS = 2.8      # wrist-to-wrist distance with arms stretched wide, in torso lengths
 TORSO_PER_SHOULDER = 1.3  # torso length / shoulder width, used when the hips are not seen
 ENERGY_FULL = 3.0      # average movement in torso lengths per second that reads as 1
+REACH_TORSOS = 1.4     # hips-to-wrist distance across with the arm stretched out to the side
+# Level: hips-to-ankles height in torso lengths. Standing is about 1.6; a deep
+# crouch about 0.5 (estimates from body proportions; check with a dancer).
+LEVEL_LOW, LEVEL_HIGH = 0.5, 1.6
+KNEE_PER_ANKLE = 0.5   # hips-to-knees height / hips-to-ankles height, when the ankles are not seen
+LEAN_FULL_DEG = 45.0   # upper-body tilt that reads as 0 or 1
+JUMP_SPEED = 2.0       # upward speed, in torso lengths per second, that starts a jump (sensitivity 1)
+JUMP_HOLD = 0.15       # seconds pose_jump stays at 1 (like the wearable hit flag)
+JUMP_REARM = 0.6       # seconds after a jump before the next one can start
 
 
 def clamp01(value):
@@ -133,8 +157,70 @@ def measure(points):
 		values['pose_hand_r'] = clamp01((hips[1] - wristR[1]) / (2.0 * torso))
 	if wristL[2] >= MIN_VISIBILITY and wristR[2] >= MIN_VISIBILITY:
 		values['pose_spread'] = clamp01(_dist(wristL, wristR) / (SPAN_TORSOS * torso))
+	for name, wrist in (('pose_handx_l', wristL), ('pose_handx_r', wristR)):
+		if wrist[2] >= MIN_VISIBILITY:
+			values[name] = clamp01(0.5 + (wrist[0] - hips[0]) / (2.0 * REACH_TORSOS * torso))
+	# The tilt of the hips-to-shoulders line from upright (image y runs down).
+	tilt = math.degrees(math.atan2(shoulders[0] - hips[0], hips[1] - shoulders[1]))
+	values['pose_lean'] = clamp01(0.5 + tilt / (2.0 * LEAN_FULL_DEG))
+	hipsSeen = min(points[L_HIP][2], points[R_HIP][2]) >= MIN_VISIBILITY
+	feet = _lowest(points, (L_ANKLE, R_ANKLE))
+	if feet is None:
+		knees = _lowest(points, (L_KNEE, R_KNEE))
+		feet = None if knees is None else hips[1] + (knees - hips[1]) / KNEE_PER_ANKLE
+	if hipsSeen and feet is not None:
+		height = (feet - hips[1]) / torso
+		values['pose_level'] = clamp01((height - LEVEL_LOW) / (LEVEL_HIGH - LEVEL_LOW))
 	values['_torso'] = torso
+	values['_hipsY'] = hips[1] if hipsSeen else None
+	values['_anklesY'] = _bothY(points, (L_ANKLE, R_ANKLE))
 	return values
+
+
+def _lowest(points, indexes):
+	"""The lowest (largest image y) of the seen points, or None."""
+	ys = [points[i][1] for i in indexes if points[i][2] >= MIN_VISIBILITY]
+	return max(ys) if ys else None
+
+
+def _bothY(points, indexes):
+	"""The y of each point when all of them are seen, else None."""
+	if all(points[i][2] >= MIN_VISIBILITY for i in indexes):
+		return tuple(points[i][1] for i in indexes)
+	return None
+
+
+class JumpDetector:
+	"""Finds the start of a jump from the rise speed between body tracking results.
+
+	Both ankles must rise fast (standing up from a crouch moves the hips but not
+	the feet); with the ankles out of the picture the hips are used.
+	"""
+
+	def __init__(self):
+		self.reset()
+
+	def reset(self):
+		self.last = None        # (time, hips y, ankles y) of the last new result
+		self.firedAt = None
+
+	def update(self, now, hipsY, anklesY, sensitivity=1.0):
+		"""1.0 while a jump is held, else 0.0. Call once a frame; a repeated result is ignored."""
+		sample = (hipsY, anklesY)
+		if self.last is not None and sample != self.last[1:] and now > self.last[0]:
+			dt = now - self.last[0]
+			threshold = JUMP_SPEED / max(sensitivity, 0.05)
+			if anklesY is not None and self.last[2] is not None:
+				rise = min(a - b for a, b in zip(self.last[2], anklesY)) / dt
+			elif hipsY is not None and self.last[1] is not None:
+				rise = (self.last[1] - hipsY) / dt
+			else:
+				rise = 0.0
+			if rise > threshold and (self.firedAt is None or now - self.firedAt > JUMP_REARM):
+				self.firedAt = now
+		if self.last is None or sample != self.last[1:]:
+			self.last = (now, hipsY, anklesY)
+		return 1.0 if self.firedAt is not None and now - self.firedAt < JUMP_HOLD else 0.0
 
 
 class PoseTracker:
@@ -148,8 +234,10 @@ class PoseTracker:
 		self.previous = None
 		self.lastTime = None
 		self.lastSeen = None
+		self.jump = JumpDetector()
 
-	def update(self, points, now, smooth=0.1, sensitivity=1.0, hold=0.5, flipX=False, zones=3, zoneMargin=0.05):
+	def update(self, points, now, smooth=0.1, sensitivity=1.0, hold=0.5, flipX=False, zones=3, zoneMargin=0.05,
+			jumpSensitivity=1.0):
 		"""Signals for this frame. now, smooth and hold are in seconds; zoneMargin is a fraction of the picture width."""
 		dt = now - self.lastTime if self.lastTime is not None else 0.0
 		self.lastTime = now
@@ -158,11 +246,19 @@ class PoseTracker:
 			if self.lastSeen is None or now - self.lastSeen > hold:
 				self.values = dict.fromkeys(SIGNALS, 0.0)
 				self.previous = None
+				self.jump.reset()
+			self.values['pose_jump'] = 0.0
 			return dict(self.values)
 		self.lastSeen = now
 		torso = found.pop('_torso')
+		# Rise speed in torso lengths per second, so the threshold holds near or far from the camera.
+		hipsY, anklesY = found.pop('_hipsY'), found.pop('_anklesY')
+		jump = self.jump.update(now, None if hipsY is None else hipsY / torso,
+			None if anklesY is None else tuple(y / torso for y in anklesY), jumpSensitivity)
 		if flipX:
-			found['pose_x'] = 1.0 - found['pose_x']
+			for name in FLIPPED:
+				if name in found:
+					found[name] = 1.0 - found[name]
 		energy = 0.0
 		if self.previous is not None and dt > 0:
 			moved = [_dist(points[i], self.previous[i]) for i in ENERGY_POINTS
@@ -179,6 +275,7 @@ class PoseTracker:
 		for name, value in found.items():
 			self.values[name] += alpha * (value - self.values[name])
 		self.values['pose_present'] = 1.0
+		self.values['pose_jump'] = jump
 		zone = zoneOf(self.values['pose_x'], zones, int(self.values['pose_zone']), zoneMargin)
 		self.values['pose_zone'] = float(zone)
 		for i in range(1, MAX_ZONES + 1):
@@ -187,18 +284,25 @@ class PoseTracker:
 		return dict(self.values)
 
 
+TEST_JUMP_EVERY, TEST_JUMP_TIME = 6.0, 0.4   # seconds between test jumps, and in the air
+
+
 def testPose(t):
-	"""A made-up dancer for the Test Pattern source: walks left and right, waves the arms.
+	"""A made-up dancer for the Test Pattern source: walks left and right, waves the arms,
+	leans from side to side and jumps every TEST_JUMP_EVERY seconds.
 
 	Returns 33 landmarks like parsePose, so the whole chain can be tried without a camera.
 	"""
 	cx = 0.5 + 0.25 * math.sin(t * 0.4)
 	torso = 0.22
-	shoulderY, hipY = 0.35, 0.35 + torso
+	phase = t % TEST_JUMP_EVERY
+	lift = 0.08 * math.sin(math.pi * phase / TEST_JUMP_TIME) if phase < TEST_JUMP_TIME else 0.0
+	shoulderY, hipY = 0.35 - lift, 0.35 + torso - lift
+	lean = 0.06 * math.sin(t * 0.6)   # the shoulders sway over the hips
 	points = [(cx, 0.5, 1.0)] * NUM_LANDMARKS
 	half = 0.06
-	points[NOSE] = (cx, shoulderY - 0.1, 1.0)
-	points[L_SHOULDER], points[R_SHOULDER] = (cx + half, shoulderY, 1.0), (cx - half, shoulderY, 1.0)
+	points[NOSE] = (cx + lean, shoulderY - 0.1, 1.0)
+	points[L_SHOULDER], points[R_SHOULDER] = (cx + lean + half, shoulderY, 1.0), (cx + lean - half, shoulderY, 1.0)
 	points[L_HIP], points[R_HIP] = (cx + half * 0.8, hipY, 1.0), (cx - half * 0.8, hipY, 1.0)
 	# Each arm swings from hanging down to straight up, out of step with the other.
 	for side, (shoulder, elbow, wrist), phase in ((1, (L_SHOULDER, 13, L_WRIST), 0.0), (-1, (R_SHOULDER, 14, R_WRIST), 1.7)):

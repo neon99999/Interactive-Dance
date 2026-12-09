@@ -1,6 +1,6 @@
 format: tdxn
 version: '2.2'
-build: 17
+build: 18
 generator: Embody/6.2.76
 td_build: 099.2025.32280
 network_path: /project1/inputs
@@ -225,6 +225,15 @@ custom_pars:
     clampMin: true
     normMax: 5.0
     help: Multiplies pose_energy. Raise it if pose_energy stays small during big movement.
+  - name: Posejump
+    style: Float
+    label: Jump Sensitivity
+    default: 1
+    min: 0.1
+    clampMin: true
+    normMin: 0.25
+    normMax: 3.0
+    help: 'How easily pose_jump fires. 1: the feet rise 2 torso lengths a second. Raise it if jumps are missed; lower it if standing up or a kick reads as a jump.'
   - name: Posehold
     style: Float
     label: Hold When Lost (s)

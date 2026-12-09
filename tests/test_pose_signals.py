@@ -26,6 +26,22 @@ def standing(cx=0.5, wristL=None, wristR=None, visibility=1.0):
 	return points
 
 
+def withLegs(points, ankleY=0.92, kneeY=None, visibility=1.0, dx=0.0):
+	"""points with knees and ankles; standing (torso 0.2, hips at 0.6): ankles 1.6 torsos below the hips."""
+	points = list(points)
+	cx = (points[ps.L_HIP][0] + points[ps.R_HIP][0]) / 2
+	kneeY = kneeY if kneeY is not None else (points[ps.L_HIP][1] + ankleY) / 2
+	for knee, ankle, side in ((ps.L_KNEE, ps.L_ANKLE, 1), (ps.R_KNEE, ps.R_ANKLE, -1)):
+		points[knee] = (cx + side * 0.04 + dx, kneeY, visibility)
+		points[ankle] = (cx + side * 0.04 + dx, ankleY, visibility)
+	return points
+
+
+def shifted(points, dy):
+	"""The whole body moved up (dy < 0) or down in the picture."""
+	return [(x, y + dy, v) for x, y, v in points]
+
+
 def asJson(points):
 	return json.dumps({'poseResults': {'landmarks': [[{'x': x, 'y': y, 'z': 0, 'visibility': v} for x, y, v in points]]}})
 
@@ -186,6 +202,82 @@ class Zones(unittest.TestCase):
 		self.assertEqual(v['pose_zone'], 3.0)
 
 
+class NewSignals(unittest.TestCase):
+	def test_hand_across_from_the_body(self):
+		# Torso 0.2: an arm stretched out 1.4 torsos to the picture right reads 1; at the hips 0.5.
+		v = ps.measure(standing(wristL=(0.5 + 0.28, 0.4, 1.0), wristR=(0.5, 0.6, 1.0)))
+		self.assertAlmostEqual(v['pose_handx_l'], 1.0)
+		self.assertAlmostEqual(v['pose_handx_r'], 0.5)
+
+	def test_hand_across_follows_flip(self):
+		v = ps.PoseTracker().update(standing(wristL=(0.5 + 0.14, 0.4, 1.0)), 0.0, flipX=True)
+		self.assertAlmostEqual(v['pose_handx_l'], 0.25)
+
+	def test_lean(self):
+		self.assertAlmostEqual(ps.measure(standing())['pose_lean'], 0.5)
+		# Shoulders 0.2 to the picture right of hips 0.2 below them: 45 degrees, reads 1.
+		points = standing()
+		points[ps.L_SHOULDER] = (0.75, 0.4, 1.0)
+		points[ps.R_SHOULDER] = (0.65, 0.4, 1.0)
+		self.assertAlmostEqual(ps.measure(points)['pose_lean'], 1.0)
+		flipped = ps.PoseTracker().update(points, 0.0, flipX=True)
+		self.assertAlmostEqual(flipped['pose_lean'], 0.0)
+
+	def test_level_standing_and_crouched(self):
+		self.assertAlmostEqual(ps.measure(withLegs(standing()))['pose_level'], 1.0)
+		# Ankles 0.5 torsos below the hips: a deep crouch, 0.
+		self.assertAlmostEqual(ps.measure(withLegs(standing(), ankleY=0.7))['pose_level'], 0.0)
+
+	def test_level_from_the_knees_when_the_ankles_are_not_seen(self):
+		points = withLegs(standing(), ankleY=0.92)
+		for i in (ps.L_ANKLE, ps.R_ANKLE):
+			points[i] = (points[i][0], points[i][1], 0.1)
+		self.assertAlmostEqual(ps.measure(points)['pose_level'], 1.0)
+
+	def test_no_level_without_legs(self):
+		self.assertNotIn('pose_level', ps.measure(withLegs(standing(), visibility=0.1)))
+
+	def run_frames(self, frames, sensitivity=1.0):
+		"""pose_jump for each frame, one body tracking result each at 15 a second.
+
+		Real results always differ a little (sensor noise), so each frame gets a tiny shift."""
+		t = ps.PoseTracker()
+		out = []
+		for i, points in enumerate(frames):
+			noisy = shifted(points, 0.0005 * (i % 2))
+			out.append(t.update(noisy, i / 15, smooth=0, jumpSensitivity=sensitivity)['pose_jump'])
+		return out
+
+	@staticmethod
+	def starts(jumps):
+		return sum(1 for a, b in zip([0.0] + jumps, jumps) if b > a)
+
+	def test_jump_fires_once_and_resets(self):
+		body = withLegs(standing())
+		# 15 results a second; the whole body rises 0.04 a result (3 torsos a second).
+		frames = [body] * 5 + [shifted(body, -0.04 * k) for k in range(1, 4)] + [body] * 10
+		jumps = self.run_frames(frames)
+		self.assertEqual(jumps[5], 1.0)
+		self.assertEqual(self.starts(jumps), 1)   # no second start while still rising
+		self.assertEqual(jumps[-1], 0.0)          # held only JUMP_HOLD
+
+	def test_standing_up_is_not_a_jump(self):
+		# The hips rise fast but the feet stay on the floor.
+		frames = [withLegs(shifted(standing(), 0.12 - 0.04 * k), ankleY=0.92) for k in range(4)] + [withLegs(standing())] * 3
+		self.assertEqual(max(self.run_frames(frames)), 0.0)
+
+	def test_slow_rise_is_not_a_jump_unless_sensitive(self):
+		body = withLegs(standing())
+		frames = [body] * 3 + [shifted(body, -0.02 * k) for k in range(1, 4)]   # 1.5 torsos a second
+		self.assertEqual(max(self.run_frames(frames)), 0.0)
+		self.assertEqual(max(self.run_frames(frames, sensitivity=2.0)), 1.0)
+
+	def test_jump_from_the_hips_when_the_ankles_are_not_seen(self):
+		body = standing()   # no legs seen
+		frames = [body] * 3 + [shifted(body, -0.04 * k) for k in range(1, 3)]
+		self.assertEqual(max(self.run_frames(frames)), 1.0)
+
+
 class TestPose(unittest.TestCase):
 
 	def test_made_up_dancer_covers_the_ranges(self):
@@ -203,6 +295,12 @@ class TestPose(unittest.TestCase):
 			self.assertLess(min(seen[name]), 0.2, name)
 			self.assertGreater(max(seen[name]), 0.8, name)
 		self.assertGreater(max(seen['pose_energy']), 0.1)
+		self.assertEqual(min(seen['pose_level']), 1.0)
+		self.assertLess(min(seen['pose_lean']), 0.4)
+		self.assertGreater(max(seen['pose_lean']), 0.6)
+		self.assertGreater(max(seen['pose_handx_l']) - min(seen['pose_handx_l']), 0.3)
+		jumps = sum(1 for a, b in zip(seen['pose_jump'], seen['pose_jump'][1:]) if b > a)
+		self.assertEqual(jumps, int(20 / ps.TEST_JUMP_EVERY) + 1)   # one start per test jump
 
 
 if __name__ == '__main__':

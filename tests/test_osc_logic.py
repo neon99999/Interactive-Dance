@@ -180,5 +180,27 @@ class Log(unittest.TestCase):
 		self.assertEqual(log.lines()[-1], 'EVENTS')
 
 
+class PoseV03(unittest.TestCase):
+	def test_new_continuous_addresses(self):
+		msgs = dict(ol.continuousMessages({'pose_level': 0.25, 'pose_lean': 0.5, 'pose_handx_l': 0.1, 'pose_handx_r': 0.9}))
+		self.assertEqual(msgs, {'/pose/level': [0.25], '/pose/lean': [0.5], '/pose/handx_l': [0.1], '/pose/handx_r': [0.9]})
+
+	def test_jump_is_an_event_sent_once(self):
+		self.assertEqual(ol.changeMessages({'pose_jump': 1}, {'pose_jump': 0}), [('/pose/jump', [1])])
+		self.assertEqual(ol.changeMessages({'pose_jump': 1}, {'pose_jump': 1}), [])
+		self.assertNotIn('/pose/jump', [a for a, _ in ol.stateMessages({'pose_jump': 1})])
+
+	def test_sender_reads_the_new_channels(self):
+		for name in ('pose_level', 'pose_lean', 'pose_handx_l', 'pose_handx_r', 'pose_jump'):
+			self.assertIn(name, ol.channelNames())
+
+	def test_test_signals_jump(self):
+		sender = ol.Sender()
+		sent = []
+		for i in range(60 * 9):
+			sent += [a for a, _ in sender.step(i / 60, ol.testSignals(i / 60), {})]
+		self.assertEqual(sent.count('/pose/jump'), 3)   # every 4 s: at 0, 4 and 8 s
+
+
 if __name__ == '__main__':
 	unittest.main()
