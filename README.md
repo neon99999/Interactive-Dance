@@ -180,6 +180,13 @@ Body tracking uses the [MediaPipe TouchDesigner plugin](https://github.com/torin
 - **Smoothing** (seconds) steadies jittery values; **Hold When Lost** keeps the last values through short dropouts before they fall to 0.
 - MediaPipe follows one dancer (its Pose page, number of poses = 1).
 
+**An NDI camera** (for example a phone with an NDI camera app, placed better than the webcam): MediaPipe opens the webcam in its own browser, so it can use only a camera that Windows sees as a webcam; it cannot read an NDI stream inside TouchDesigner. To use NDI for body tracking:
+1. Install NDI Tools (free, ndi.video) and start **NDI Webcam**.
+2. In NDI Webcam, pick the NDI source. Windows now has a webcam named for NDI Webcam.
+3. On **inputs**, Webcam page, pick that webcam in **Webcam**. Body tracking, camera motion and the Spout `camera` picture then all use the NDI stream.
+
+Not yet tested here (NDI Tools is not installed on MINI-PC). NDI over Wi-Fi adds delay; use a wired network when you can.
+
 **Stage zones:** **Stage Zones** (1-5, default 3) splits the picture into equal zones from left to right. `pose_zone` is the zone the dancer is in (1 = left, 0 = nobody seen), and `pose_zone1` ... `pose_zone5` are 1 in their zone and 0 elsewhere, ready for a layer's `visible`. **Zone Margin** (0.05 = 5 % of the picture width) is how far past a border the dancer must go before the zone changes, so standing on a border does not flicker. The zones follow `pose_x`, so **Flip Left/Right** flips them too.
 
 **Body Mask** (default off) also asks MediaPipe for the dancer's outline, which the Camera instrument's **Echo: Dancer** uses. Turn it on only when you use Echo: Dancer: measured on MINI-PC with a C920 and a moving dancer, it cut MediaPipe's body updates from about 14 to 9 a second, with gaps of up to 2 s (off: under 1 s).
