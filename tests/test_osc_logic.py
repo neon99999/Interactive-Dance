@@ -190,8 +190,11 @@ class PoseV03(unittest.TestCase):
 		self.assertEqual(ol.changeMessages({'pose_jump': 1}, {'pose_jump': 1}), [])
 		self.assertNotIn('/pose/jump', [a for a, _ in ol.stateMessages({'pose_jump': 1})])
 
+	def test_size_address(self):
+		self.assertEqual(dict(ol.continuousMessages({'pose_size': 0.3})), {'/pose/size': [0.3]})
+
 	def test_sender_reads_the_new_channels(self):
-		for name in ('pose_level', 'pose_lean', 'pose_handx_l', 'pose_handx_r', 'pose_jump'):
+		for name in ('pose_level', 'pose_lean', 'pose_handx_l', 'pose_handx_r', 'pose_jump', 'pose_size'):
 			self.assertIn(name, ol.channelNames())
 
 	def test_test_signals_jump(self):

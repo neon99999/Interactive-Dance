@@ -118,7 +118,7 @@ operators:
   type: selectCHOP
   parameters:
     chops: ../inputs/signals
-    channames: serial_w1_pitch serial_w1_roll serial_w1_act serial_w1_gx serial_w1_gy serial_w1_gz serial_w1_still serial_w1_live serial_w1_hit serial_w1_btn serial_w1_hitdir serial_w2_pitch serial_w2_roll serial_w2_act serial_w2_gx serial_w2_gy serial_w2_gz serial_w2_still serial_w2_live serial_w2_hit serial_w2_btn serial_w2_hitdir serial_w3_pitch serial_w3_roll serial_w3_act serial_w3_gx serial_w3_gy serial_w3_gz serial_w3_still serial_w3_live serial_w3_hit serial_w3_btn serial_w3_hitdir pose_x pose_hand_l pose_hand_r pose_spread pose_energy pose_handx_l pose_handx_r pose_level pose_lean pose_present pose_zone pose_jump camera_motion camera_left camera_right
+    channames: serial_w1_pitch serial_w1_roll serial_w1_act serial_w1_gx serial_w1_gy serial_w1_gz serial_w1_still serial_w1_live serial_w1_hit serial_w1_btn serial_w1_hitdir serial_w2_pitch serial_w2_roll serial_w2_act serial_w2_gx serial_w2_gy serial_w2_gz serial_w2_still serial_w2_live serial_w2_hit serial_w2_btn serial_w2_hitdir serial_w3_pitch serial_w3_roll serial_w3_act serial_w3_gx serial_w3_gy serial_w3_gz serial_w3_still serial_w3_live serial_w3_hit serial_w3_btn serial_w3_hitdir pose_x pose_hand_l pose_hand_r pose_spread pose_energy pose_handx_l pose_handx_r pose_level pose_lean pose_size pose_present pose_zone pose_jump camera_motion camera_left camera_right
     autoexportroot: =parent()
   size: [130, 90]
   color: [0.67, 0.67, 0.67]

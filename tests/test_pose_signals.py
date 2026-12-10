@@ -260,6 +260,18 @@ class NewSignals(unittest.TestCase):
 	def test_no_level_without_legs(self):
 		self.assertNotIn('pose_level', ps.measure(withLegs(standing(), visibility=0.1)))
 
+	def test_size_near_and_far(self):
+		# Torso 0.2 of the picture: a quarter of the way from far (0.1) to near (0.5).
+		self.assertAlmostEqual(ps.measure(standing())['pose_size'], 0.25)
+		far = [(0.5 + (x - 0.5) * 0.5, 0.5 + (y - 0.5) * 0.5, v) for x, y, v in standing()]
+		self.assertAlmostEqual(ps.measure(far)['pose_size'], 0.0)
+		near = [(0.5 + (x - 0.5) * 2.5, 0.5 + (y - 0.5) * 2.5, v) for x, y, v in standing()]
+		self.assertAlmostEqual(ps.measure(near)['pose_size'], 1.0)
+
+	def test_size_moves_in_the_test_pose(self):
+		sizes = [ps.measure(ps.testPose(t * 0.5))['pose_size'] for t in range(60)]
+		self.assertGreater(max(sizes) - min(sizes), 0.1)
+
 	def run_frames(self, frames, sensitivity=1.0):
 		"""pose_jump for each frame, one body tracking result each at 15 a second.
 

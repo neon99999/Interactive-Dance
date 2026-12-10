@@ -29,6 +29,8 @@ Signals, 0-1 unless noted:
                 hips when the ankles are not seen, rise fast), else 0. An event:
                 it is not smoothed.
   pose_energy   how much the arms, legs and head are moving
+  pose_size     how big the body is in the picture, so how near the camera:
+				0 far (torso SIZE_FAR of the picture), 1 near (SIZE_NEAR)
   pose_zone     which stage zone the dancer is in, 1 to the number of zones
                 (counted from pose_x = 0); 0 when nobody is seen
   pose_zone1 .. pose_zone5   1 while the dancer is in that zone, else 0
@@ -56,7 +58,7 @@ NUM_LANDMARKS = 33
 MAX_ZONES = 5
 ZONE_SIGNALS = ('pose_zone',) + tuple('pose_zone%d' % i for i in range(1, MAX_ZONES + 1))
 SIGNALS = ('pose_present', 'pose_x', 'pose_hand_l', 'pose_hand_r', 'pose_spread', 'pose_energy',
-	'pose_handx_l', 'pose_handx_r', 'pose_level', 'pose_lean', 'pose_jump') + ZONE_SIGNALS
+	'pose_handx_l', 'pose_handx_r', 'pose_level', 'pose_lean', 'pose_jump', 'pose_size') + ZONE_SIGNALS
 FLIPPED = ('pose_x', 'pose_handx_l', 'pose_handx_r', 'pose_lean')   # reversed by Flip Left/Right
 MIN_VISIBILITY = 0.5   # below this a landmark is treated as not seen
 MIN_TORSO = 0.02       # a smaller torso (fraction of the picture) is noise, not a dancer
@@ -75,6 +77,10 @@ REACH_TORSOS = 1.4     # hips-to-wrist distance across with the arm stretched ou
 LEVEL_LOW, LEVEL_HIGH = 0.5, 1.6
 KNEE_PER_ANKLE = 0.5   # hips-to-knees height / hips-to-ankles height, when the ankles are not seen
 LEAN_FULL_DEG = 45.0   # upper-body tilt that reads as 0 or 1
+# Size: torso length as a fraction of the picture. About 0.1 is a dancer far
+# back with the whole body in the picture; 0.5 is close to the camera (estimates;
+# check in the room).
+SIZE_FAR, SIZE_NEAR = 0.1, 0.5
 JUMP_SPEED = 2.0       # upward speed, in torso lengths per second, that starts a jump (sensitivity 1)
 JUMP_HOLD = 0.15       # seconds pose_jump stays at 1 (like the wearable hit flag)
 JUMP_REARM = 0.6       # seconds after a jump before the next one can start
@@ -169,6 +175,7 @@ def measure(points):
 	# The tilt of the hips-to-shoulders line from upright (image y runs down).
 	tilt = math.degrees(math.atan2(shoulders[0] - hips[0], hips[1] - shoulders[1]))
 	values['pose_lean'] = clamp01(0.5 + tilt / (2.0 * LEAN_FULL_DEG))
+	values['pose_size'] = clamp01((torso - SIZE_FAR) / (SIZE_NEAR - SIZE_FAR))
 	hipsSeen = min(points[L_HIP][2], points[R_HIP][2]) >= MIN_VISIBILITY
 	feet = _lowest(points, (L_ANKLE, R_ANKLE))
 	if feet is None:
@@ -306,15 +313,15 @@ TEST_JUMP_EVERY, TEST_JUMP_TIME = 6.0, 0.4   # seconds between test jumps, and i
 
 def testPose(t):
 	"""A made-up dancer for the Test Pattern source: walks left and right, waves the arms,
-	leans from side to side and jumps every TEST_JUMP_EVERY seconds.
+	leans from side to side, comes nearer and goes back, and jumps every TEST_JUMP_EVERY seconds.
 
 	Returns 33 landmarks like parsePose, so the whole chain can be tried without a camera.
 	"""
 	cx = 0.5 + 0.25 * math.sin(t * 0.4)
-	torso = 0.22
+	torso = 0.2 + 0.03 * math.sin(t * 0.25)   # nearer and farther
 	phase = t % TEST_JUMP_EVERY
 	lift = 0.08 * math.sin(math.pi * phase / TEST_JUMP_TIME) if phase < TEST_JUMP_TIME else 0.0
-	shoulderY, hipY = 0.35 - lift, 0.35 + torso - lift
+	shoulderY, hipY = 0.3 - lift, 0.3 + torso - lift
 	lean = 0.06 * math.sin(t * 0.6)   # the shoulders sway over the hips
 	points = [(cx, 0.5, 1.0)] * NUM_LANDMARKS
 	half = 0.06
@@ -331,6 +338,6 @@ def testPose(t):
 		points[elbow] = (ex, ey, 1.0)
 		points[wrist] = (wx, wy, 1.0)
 	for knee, ankle, dx in ((25, 27, half), (26, 28, -half)):
-		points[knee] = (cx + dx, hipY + 0.2, 1.0)
-		points[ankle] = (cx + dx, hipY + 0.4, 1.0)
+		points[knee] = (cx + dx, hipY + 0.9 * torso, 1.0)
+		points[ankle] = (cx + dx, hipY + 1.8 * torso, 1.0)
 	return points

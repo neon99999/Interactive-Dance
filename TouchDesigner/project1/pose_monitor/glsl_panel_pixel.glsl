@@ -13,12 +13,12 @@ layout(location = 0) out vec4 fragColor;
 
 const int PRESENT = 0, IMAGEX = 1, HAND_L = 2, HAND_R = 3, SPREAD = 4, ENERGY = 5;
 const int ZONE = 6, ZONES = 7, MARGIN = 8, FLIP = 9, SOURCE = 10, SEEN = 11;
-const int HANDX_L = 12, HANDX_R = 13, LEVEL = 14, LEAN = 15, JUMP = 16, POINTS = 17;
-// Right column rows, in labels_callbacks BARS order: 9 bars, then the jump lamp.
-const int NUM_BARS = 9;
-const int BAR_VALUE[NUM_BARS] = int[](IMAGEX, HAND_L, HAND_R, HANDX_L, HANDX_R, SPREAD, ENERGY, LEVEL, LEAN);
+const int HANDX_L = 12, HANDX_R = 13, LEVEL = 14, LEAN = 15, JUMP = 16, SIZE = 17, POINTS = 18;
+// Right column rows, in labels_callbacks BARS order: 10 bars, then the jump lamp.
+const int NUM_BARS = 10;
+const int BAR_VALUE[NUM_BARS] = int[](IMAGEX, HAND_L, HAND_R, HANDX_L, HANDX_R, SPREAD, ENERGY, LEVEL, LEAN, SIZE);
 // Bars for values with 0.5 in the middle (side to side) fill from the centre.
-const bool BAR_CENTRED[NUM_BARS] = bool[](false, false, false, true, true, false, false, false, true);
+const bool BAR_CENTRED[NUM_BARS] = bool[](false, false, false, true, true, false, false, false, true, false);
 const int NUM_BONES = 12;
 const ivec2 BONES[NUM_BONES] = ivec2[](
     ivec2(11, 12), ivec2(11, 13), ivec2(13, 15), ivec2(12, 14), ivec2(14, 16), ivec2(11, 23),
@@ -37,7 +37,7 @@ const vec3 C_ZONE = vec3(1.00, 0.70, 0.25);
 const vec3 C_BODY = vec3(0.30, 0.82, 0.76);
 const vec3 C_BAR[NUM_BARS] = vec3[](vec3(1.00, 0.70, 0.25), vec3(0.42, 0.60, 1.00), vec3(0.92, 0.38, 0.38),
     vec3(0.42, 0.60, 1.00), vec3(0.92, 0.38, 0.38), vec3(0.76, 0.62, 0.96), vec3(0.42, 0.85, 0.48),
-    vec3(0.30, 0.82, 0.76), vec3(1.00, 0.56, 0.16));
+    vec3(0.30, 0.82, 0.76), vec3(1.00, 0.56, 0.16), vec3(0.76, 0.62, 0.96));
 const vec3 C_JUMP = vec3(1.00, 0.56, 0.16);
 
 float value(int k) {

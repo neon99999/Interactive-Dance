@@ -126,7 +126,7 @@ Every source adds signals to `inputs/signals`. Use their names in the input tabl
 | **OSC** | one per OSC address: `/dancer/level` becomes `dancer/level` | Turn on **Receive OSC**; send to this computer on **OSC Port** (7000) |
 | **Serial** | `serial_<name>` | Turn on **Read Serial** (off when the project opens), pick the **Port** and **Baud Rate** |
 | **Webcam** | `camera_motion`, `camera_left`, `camera_right` | **Webcam**, **Use** and a read-only **Status** (below). Raise **Sensitivity** if the camera values stay small |
-| **Pose** | `pose_present`, `pose_x`, `pose_hand_l`, `pose_hand_r`, `pose_spread`, `pose_energy`, `pose_handx_l`, `pose_handx_r`, `pose_level`, `pose_lean`, `pose_jump`, `pose_zone`, `pose_zone1` ... `pose_zone5` | Body tracking settings. Turned on by Webcam page **Use: Body Tracking**. Needs the MediaPipe plugin (below) |
+| **Pose** | `pose_present`, `pose_x`, `pose_hand_l`, `pose_hand_r`, `pose_spread`, `pose_energy`, `pose_handx_l`, `pose_handx_r`, `pose_level`, `pose_lean`, `pose_jump`, `pose_size`, `pose_zone`, `pose_zone1` ... `pose_zone5` | Body tracking settings. Turned on by Webcam page **Use: Body Tracking**. Needs the MediaPipe plugin (below) |
 
 **One webcam, one switch.** On the **Webcam** page pick the **Webcam** once, then choose what it is for with **Use**:
 
@@ -173,9 +173,10 @@ Body tracking uses the [MediaPipe TouchDesigner plugin](https://github.com/torin
 | `pose_level` | deep crouch (hips 0.5 torso lengths above the ankles; the knees are used when the ankles are not seen) | standing (1.6 torso lengths) |
 | `pose_lean` | upper body leaning 45 degrees to the picture left (0.5 = upright) | 45 degrees to the picture right (**Flip Left/Right** reverses it) |
 | `pose_jump` | - | 1 for 0.15 s when a jump starts: both ankles (or the hips, when the ankles are not seen) rise faster than 2 torso lengths a second. **Jump Sensitivity** scales it. An event: OSC `/pose/jump` is sent once |
+| `pose_size` | far from the camera: the torso is 0.1 of the picture (the whole body small) | near the camera: the torso is 0.5 of the picture. Use it as the distance from the camera. Not the same at every camera height or zoom |
 
-- The level and jump thresholds are estimates from body proportions, not yet checked with a dancer.
-- Left and right are the dancer's own. Sizes are in torso lengths, so the values are the same near the camera or far from it. If the hips are out of the picture (a close webcam), the torso is estimated from the shoulders.
+- The level, jump and size thresholds are estimates from body proportions, not yet checked with a dancer.
+- Left and right are the dancer's own. Sizes (except `pose_size`) are in torso lengths, so the values are the same near the camera or far from it. If the hips are out of the picture (a close webcam), the torso is estimated from the shoulders.
 - **Smoothing** (seconds) steadies jittery values; **Hold When Lost** keeps the last values through short dropouts before they fall to 0.
 - MediaPipe follows one dancer (its Pose page, number of poses = 1).
 

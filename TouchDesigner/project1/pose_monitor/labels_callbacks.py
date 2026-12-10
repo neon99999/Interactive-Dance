@@ -16,7 +16,7 @@ ROWS_TOP = HEIGHT - 160           # first value row
 LABEL_DY = 8                      # label centre above the row y (glsl_panel draws the bar 14 below it)
 TEXT_Y = -10                      # Text TOP draws a centred line about this much above its y
 # Same order as glsl_panel's rows; jump is a lamp, the others bars.
-BARS = ('x', 'hand_l', 'hand_r', 'handx_l', 'handx_r', 'spread', 'energy', 'level', 'lean', 'jump')
+BARS = ('x', 'hand_l', 'hand_r', 'handx_l', 'handx_r', 'spread', 'energy', 'level', 'lean', 'size', 'jump')
 
 
 def T(key):

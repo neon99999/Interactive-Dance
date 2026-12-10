@@ -18,7 +18,7 @@ new address and raise VERSION instead.
 import collections
 import math
 
-VERSION = '0.3'   # 0.3: /pose/level, lean, handx_l, handx_r, jump
+VERSION = '0.4'   # 0.3: /pose/level, lean, handx_l, handx_r, jump. 0.4: /pose/size
 WEARABLES = (1, 2, 3)
 
 # Wearable signal -> its raw range; sent as 0-1.
@@ -31,7 +31,8 @@ HITDIR_MAX = 6
 
 POSE_CONTINUOUS = {'x': 'pose_x', 'hand_l': 'pose_hand_l', 'hand_r': 'pose_hand_r',
 	'spread': 'pose_spread', 'energy': 'pose_energy',
-	'handx_l': 'pose_handx_l', 'handx_r': 'pose_handx_r', 'level': 'pose_level', 'lean': 'pose_lean'}
+	'handx_l': 'pose_handx_l', 'handx_r': 'pose_handx_r', 'level': 'pose_level', 'lean': 'pose_lean',
+	'size': 'pose_size'}
 POSE_STATES = {'present': 'pose_present', 'zone': 'pose_zone'}
 POSE_EVENTS = {'jump': 'pose_jump'}   # pose_jump holds 1 for about 150 ms
 CAMERA_CONTINUOUS = {'motion': 'camera_motion', 'left': 'camera_left', 'right': 'camera_right'}
@@ -224,6 +225,7 @@ def testSignals(now):
 	s['pose_handx_r'] = 0.5 + 0.4 * math.cos(now * 0.5)
 	s['pose_level'] = 0.5 + 0.5 * math.sin(now * 0.3)
 	s['pose_lean'] = 0.5 + 0.4 * math.sin(now * 0.45)
+	s['pose_size'] = 0.5 + 0.4 * math.sin(now * 0.25)
 	s['pose_jump'] = 1 if (now % 4.0) < 0.15 else 0				   # a jump every 4 s
 	s['camera_motion'] = 0.5 + 0.5 * math.sin(now * 2.1)
 	s['camera_left'] = 0.5 + 0.5 * math.sin(now * 1.1)

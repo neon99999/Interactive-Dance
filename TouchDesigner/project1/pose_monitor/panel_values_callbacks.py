@@ -1,13 +1,13 @@
 """Pose monitor values: one channel per value, in the order glsl_panel reads them.
 
-Channels 0-16 are the settings and signals (VALUES below); then the 33 body
+Channels 0-17 are the settings and signals (VALUES below); then the 33 body
 landmarks as x, y, visibility (image coordinates: x 0-1 left to right, y 0-1
 top to bottom), from pose_chop_callbacks.LastPoints. Keep the order: the
 shader reads them by index.
 """
 
 VALUES = ('present', 'imagex', 'hand_l', 'hand_r', 'spread', 'energy', 'zone', 'zones', 'margin', 'flip', 'source', 'seen',
-	'handx_l', 'handx_r', 'level', 'lean', 'jump')
+	'handx_l', 'handx_r', 'level', 'lean', 'jump', 'size')
 JUMP_SHOW_S = 0.6   # pose_jump lasts 0.15 s; the lamp fades over this time so it can be seen
 _jumpAt = [None]
 SOURCES = {'off': 0, 'camera': 1, 'test': 2}
@@ -34,7 +34,8 @@ def onCook(scriptOp):
 		'hand_l': read('hand_l'), 'hand_r': read('hand_r'), 'spread': read('spread'), 'energy': read('energy'),
 		'zone': read('zone'), 'zones': float(settings.Posezones.eval()), 'margin': float(settings.Posezonemargin.eval()),
 		'flip': flip, 'source': float(SOURCES.get(settings.Posesource.eval(), 0)), 'seen': 1.0 if points else 0.0,
-		'handx_l': read('handx_l'), 'handx_r': read('handx_r'), 'level': read('level'), 'lean': read('lean'), 'jump': jump}
+		'handx_l': read('handx_l'), 'handx_r': read('handx_r'), 'level': read('level'), 'lean': read('lean'), 'jump': jump,
+		'size': read('size')}
 	scriptOp.clear()
 	scriptOp.isTimeSlice = False
 	scriptOp.numSamples = 1

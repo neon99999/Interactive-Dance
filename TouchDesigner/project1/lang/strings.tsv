@@ -9,6 +9,7 @@ signal.pose_handx_l	Body: left hand, side to side from the body	Cuerpo: mano izq
 signal.pose_handx_r	Body: right hand, side to side from the body	Cuerpo: mano derecha, de lado a lado desde el cuerpo
 signal.pose_level	Body: level (crouch 0, standing 1)	Cuerpo: nivel (agachado 0, de pie 1)
 signal.pose_lean	Body: lean left-right	Cuerpo: inclinación izquierda-derecha
+signal.pose_size	Body: size (near or far)	Cuerpo: tamaño (cerca o lejos)
 signal.pose_jump	Body: jump	Cuerpo: salto
 signal.pose_zone	Body: zone number	Cuerpo: número de zona
 signal.pose_zone1	Body: in zone 1	Cuerpo: en zona 1
@@ -274,6 +275,7 @@ pose.spread	Arms spread	Apertura
 pose.energy	Energy	Energía
 pose.level	Level (crouch - stand)	Nivel (agachado - de pie)
 pose.lean	Lean	Inclinación
+pose.size	Size (near)	Tamaño (cerca)
 pose.jump	Jump	Salto
 pose.nocamera	Webcam page: set Use to Body Tracking	Página Webcam: pon Uso en Seguimiento del cuerpo
 target.particles.visible	Particles: on	Partículas: encendidas
