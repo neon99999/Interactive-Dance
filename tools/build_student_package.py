@@ -32,7 +32,7 @@ import tempfile
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TD_BIN = r'C:\Program Files\Derivative\TouchDesigner\bin'
 SOURCE_TOE = os.path.join(REPO, 'TouchDesigner', 'DanceWorkshop.toe')
-TOE_NAME = 'DanceWorkshop.toe'
+DEFAULT_NAME = 'DanceWorkshop'
 
 # Embody's tags. Other tags (TDExtension and so on) stay.
 EMBODY_TAGS = {'tdxn', 'tdn', 'py', 'glsl', 'tsv', 'json', 'xml', 'txt', 'tox', 'embody_internal'}
@@ -40,7 +40,7 @@ EMBODY_TAGS = {'tdxn', 'tdn', 'py', 'glsl', 'tsv', 'json', 'xml', 'txt', 'tox', 
 README = """Interactive Dance - Dance inputs (TouchDesigner)
 =================================================
 
-Open TouchDesigner/DanceWorkshop.toe with TouchDesigner 2025.
+Open TouchDesigner/{name}.toe with TouchDesigner 2025.
 The status window opens full screen. Escape closes it.
 
 Dance reads the wearables, the webcam (body tracking) and the music, and
@@ -52,7 +52,7 @@ TouchDesigner/toxes/MediaPipe.tox and the files in media/.
 
 ---
 
-Abra TouchDesigner/DanceWorkshop.toe con TouchDesigner 2025.
+Abra TouchDesigner/{name}.toe con TouchDesigner 2025.
 La ventana de estado se abre en pantalla completa. Escape la cierra.
 
 Dance lee los sensores, la camara web (seguimiento del cuerpo) y la musica,
@@ -153,10 +153,13 @@ def check(expanded):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    parser.add_argument('--out', default=os.path.join(REPO, 'dist', 'DanceWorkshop-Student'))
-    parser.add_argument('--zip', action='store_true', help='also make DanceWorkshop-Student.zip beside it')
+    parser.add_argument('--out', default=os.path.join(REPO, 'dist', 'DanceWorkshop-Student'),
+                        help='package folder; with --name, the folder that gets a <name> folder')
+    parser.add_argument('--name', help='name of the package folder and of the .toe (default DanceWorkshop.toe)')
+    parser.add_argument('--zip', action='store_true', help='also make a zip of the package beside it')
     args = parser.parse_args()
-    out = os.path.abspath(args.out)
+    out = os.path.abspath(os.path.join(args.out, args.name) if args.name else args.out)
+    TOE_NAME = (args.name or DEFAULT_NAME) + '.toe'
 
     with tempfile.TemporaryDirectory() as work:
         shutil.copy2(SOURCE_TOE, os.path.join(work, TOE_NAME))
@@ -184,7 +187,7 @@ def main():
                  os.path.join(out, 'TouchDesigner', 'toxes', 'MediaPipe.tox'))
     shutil.copytree(os.path.join(REPO, 'media'), os.path.join(out, 'media'))
     with open(os.path.join(out, 'README.txt'), 'w', encoding='utf-8', newline='\r\n') as f:
-        f.write(README)
+        f.write(README.format(name=TOE_NAME[:-len('.toe')]))
     print('Removed %d entries from the .toe. Package: %s' % (removed, out))
     if args.zip:
         archive = shutil.make_archive(out, 'zip', os.path.dirname(out), os.path.basename(out))
